@@ -1,0 +1,10 @@
+﻿@page "/empleado/panel"
+@attribute [Authorize(Roles = "Empleado,Gerente")]
+@using Microsoft.AspNetCore.Authorization
+
+<PageTitle>Panel de Empleado</PageTitle>
+
+<div class="container py-4">
+    <h2 class="mb-3">Panel de Empleado</h2>
+    <p class="text-muted">Acceso habilitado para el rol Empleado.</p>
+</div>

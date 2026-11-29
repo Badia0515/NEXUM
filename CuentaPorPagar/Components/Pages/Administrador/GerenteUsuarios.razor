@@ -1,0 +1,160 @@
+﻿@page "/gerente/usuarios"
+@attribute [Authorize(Roles = "Gerente")]
+@using System.ComponentModel.DataAnnotations
+@using BootstrapBlazor.Components
+@using CuentasPorPagar.Data.Models
+@using Microsoft.AspNetCore.Authorization
+@inject UsuarioServices ServicioUsuarios
+
+<PageTitle>Usuarios y Empleados</PageTitle>
+
+<div class="container py-4">
+    <h2 class="mb-4">Gestión de usuarios (Gerente)</h2>
+
+    @* @if (!string.IsNullOrEmpty(MensajeEstado))
+    {
+        <Alert Color="@(EsError ? AlertColor.Danger : AlertColor.Success)" Dismissable="true">
+            @MensajeEstado
+        </Alert>
+    } *@
+
+    <!-- Formulario para que el Gerente registre un nuevo empleado -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">Agregar nuevo usuario empleado</div>
+        <div class="card-body">
+            <EditForm Model="NuevoEmpleado" OnValidSubmit="AgregarEmpleadoAsync" FormName="NuevoEmpleadoForm">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="text-danger" />
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Nombre</label>
+                        <InputText @bind-Value="NuevoEmpleado.Nombre" class="form-control" />
+                        <ValidationMessage For="() => NuevoEmpleado.Nombre" class="text-danger" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Apellido</label>
+                        <InputText @bind-Value="NuevoEmpleado.Apellido" class="form-control" />
+                        <ValidationMessage For="() => NuevoEmpleado.Apellido" class="text-danger" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Correo electrónico</label>
+                        <InputText @bind-Value="NuevoEmpleado.Email" class="form-control" />
+                        <ValidationMessage For="() => NuevoEmpleado.Email" class="text-danger" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Contraseña</label>
+                        <InputText type="password" @bind-Value="NuevoEmpleado.Password" class="form-control" />
+                        <ValidationMessage For="() => NuevoEmpleado.Password" class="text-danger" />
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <Button Type="ButtonType.Submit" >
+                        Agregar empleado
+                    </Button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+
+    <!-- Tabla de usuarios en la base de datos -->
+    <div class="card shadow-sm">
+        <div class="card-header fw-bold">Usuarios registrados en base de datos</div>
+        <div class="card-body table-responsive">
+            <table class="table table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Apellido</th>
+                        <th>Correo</th>
+                        <th>Rol</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in ListaUsuarios)
+                    {
+                        <tr>
+                            <td>@u.UsuarioId</td>
+                            <td>@u.Nombre</td>
+                            <td>@u.Apellido</td>
+                            <td>@u.Email</td>
+                            <td>
+                                @* <Badge Color="@(u.Rol == "Gerente" ? BadgeColor.Dark : BadgeColor.Info)">
+                                    @u.Rol
+                                </Badge> *@
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private NuevoEmpleadoModelo NuevoEmpleado { get; set; } = new();
+
+    private List<Usuarios> ListaUsuarios { get; set; } = [];
+    private string? MensajeEstado { get; set; }
+    private bool EsError { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarUsuariosAsync();
+    }
+
+    private async Task CargarUsuariosAsync()
+    {
+        var result = await ServicioUsuarios.GetList(p => true);
+        if (result.IsSuccess && result.Value != null)
+        {
+            ListaUsuarios = result.Value;
+        }
+    }
+
+    private async Task AgregarEmpleadoAsync()
+    {
+        var nuevoUsuario = new Usuarios
+        {
+            Nombre = NuevoEmpleado.Nombre,
+            Apellido = NuevoEmpleado.Apellido,
+            Email = NuevoEmpleado.Email,
+            Password = NuevoEmpleado.Password,
+            Rol = "Empleado"
+        };
+
+        bool exito = await ServicioUsuarios.Insertar(nuevoUsuario);
+        string mensaje = exito
+            ? "Empleado registrado correctamente."
+            : "No se pudo registrar el empleado (verifica si el correo ya existe).";
+
+        if (exito)
+        {
+            NuevoEmpleado = new NuevoEmpleadoModelo();
+            await CargarUsuariosAsync();
+        }
+    }
+
+    private sealed class NuevoEmpleadoModelo
+    {
+        [Required(ErrorMessage = "Este campo es obligatorio")]
+        public string Nombre { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Este campo es obligatorio")]
+        public string Apellido { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Este campo es obligatorio")]
+        [EmailAddress(ErrorMessage = "Ingresa un correo válido")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Este campo es obligatorio")]
+        [MinLength(6, ErrorMessage = "Mínimo 6 caracteres")]
+        public string Password { get; set; } = string.Empty;
+    }
+}
