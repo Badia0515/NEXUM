@@ -82,7 +82,7 @@ public static class EndpointsAutenticacion
             // Enviamos a la pantalla correspondiente según el rol
             var destino = string.Equals(usuario.Rol, "Gerente", StringComparison.OrdinalIgnoreCase)
                 ? "/Reportes/General"
-                : "/empleado/panel";
+                : "/Reporte/empleado";
 
             return Results.Redirect(destino);
         });

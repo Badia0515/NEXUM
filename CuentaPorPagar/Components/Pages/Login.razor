@@ -81,7 +81,7 @@
             var user = authState.User;
             if (user.Identity?.IsAuthenticated == true)
             {
-                var destino = user.IsInRole("Gerente") ? "/Reportes/General" : "/empleado/panel";
+                var destino = user.IsInRole("Gerente") ? "/Reportes/General" : "/Reporte/empleado";
                 Navigation.NavigateTo(destino, forceLoad: true);
             }
         }
