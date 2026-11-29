@@ -16,9 +16,12 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddBootstrapBlazor();
 
-// Base de datos con tu ContextBD
-builder.Services.AddDbContext<ContextBD>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+// Base de datos con IDbContextFactory para tus servicios
+var connectionString = builder.Configuration.GetConnectionString("Conexion")
+    ?? throw new InvalidOperationException("No se encontró la cadena de conexión 'Conexion'.");
+
+builder.Services.AddDbContextFactory<ContextBD>(options =>
+    options.UseSqlServer(connectionString));
 
 // Autenticación por cookies
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
@@ -33,14 +36,15 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
 
-// Servicio propio de usuarios
+// Servicios
 builder.Services.AddScoped<DevolucionesService>();
 builder.Services.AddScoped<FacturaServices>();
 builder.Services.AddScoped<PagosService>();
 builder.Services.AddScoped<ProveedoresService>();
 builder.Services.AddScoped<TransaccionServices>();
-builder.Services.AddApexCharts();
 builder.Services.AddScoped<UsuarioServices>();
+builder.Services.AddApexCharts();
+
 var app = builder.Build();
 
 // Crea el usuario Gerente inicial si aún no existe en la BD

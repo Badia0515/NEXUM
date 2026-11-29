@@ -16,7 +16,7 @@ partial class ContextBDModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128001405_Actualizacion";
+    public override string LastMigrationId => "20261129030611_Logi";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -290,6 +290,10 @@ partial class ContextBDModelSnapshot : ModelSnapshot
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(usuarioId);
 
+                b.Property<string>("Apellido")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<string>("Email")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
@@ -308,7 +312,7 @@ partial class ContextBDModelSnapshot : ModelSnapshot
 
                 b.HasKey("UsuarioId");
 
-                b.ToTable("Usuarios");
+                b.ToTable("Usuario");
             });
 
         modelBuilder.Entity("CuentasPorPagar.Data.Models.Aprovaciones", b =>
