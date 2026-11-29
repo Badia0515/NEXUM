@@ -11,6 +11,8 @@ namespace CuentasPorPagar.Endpoints;
 
 public static class EndpointsAutenticacion
 {
+    public static readonly string SessionInstanceId = Guid.NewGuid().ToString("N");
+
     public static void MapEndpointsAutenthication(this WebApplication app)
     {
         // Iniciar sesión (sirve para Empleado y Gerente según su rol en BD)
@@ -54,16 +56,18 @@ public static class EndpointsAutenticacion
                 new(ClaimTypes.NameIdentifier, usuario.UsuarioId.ToString()),
                 new(ClaimTypes.Name, $"{usuario.Nombre} {usuario.Apellido}".Trim()),
                 new(ClaimTypes.Email, usuario.Email),
-                new(ClaimTypes.Role, usuario.Rol)
+                new(ClaimTypes.Role, usuario.Rol),
+                new("SessionInstance", SessionInstanceId)
             };
 
             var identidad = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             var principal = new ClaimsPrincipal(identidad);
 
-            // Emitimos la cookie de autenticación
+            // Emitimos la cookie de autenticación (no persistente entre reinicios del navegador)
             await httpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
-                principal);
+                principal,
+                new AuthenticationProperties { IsPersistent = false });
 
             if (!string.IsNullOrWhiteSpace(returnUrl) && Uri.IsWellFormedUriString(returnUrl, UriKind.Relative))
             {

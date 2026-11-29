@@ -5,6 +5,7 @@ using CuentasPorPagar.Components;
 using CuentasPorPagar.Data;
 using CuentasPorPagar.Endpoints;
 using CuentasPorPagar.Services;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
@@ -31,6 +32,18 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.LoginPath = "/login";
         options.AccessDeniedPath = "/acceso-denegado";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.Events = new CookieAuthenticationEvents
+        {
+            OnValidatePrincipal = async context =>
+            {
+                var instanceClaim = context.Principal?.FindFirst("SessionInstance")?.Value;
+                if (instanceClaim != EndpointsAutenticacion.SessionInstanceId)
+                {
+                    context.RejectPrincipal();
+                    await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                }
+            }
+        };
     });
 
 builder.Services.AddAuthorization();
