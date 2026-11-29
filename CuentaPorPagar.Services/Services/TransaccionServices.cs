@@ -11,7 +11,11 @@ namespace CuentasPorPagar.Services
         public async Task<Result<Transacciones?>> Buscar(int id)
         {
             await using var context = await contextFactory.CreateDbContextAsync();
-            return await context.transacciones.FirstOrDefaultAsync(T => T.TransaccionId == id);
+            return await context.transacciones
+                .Include(t => t.Usuario)
+                .Include(t => t.Pago)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(t => t.TransaccionId == id);
         }
         public async Task<bool> Existe(int id)
         {
@@ -23,15 +27,22 @@ namespace CuentasPorPagar.Services
         public async Task<Result> Eliminar(int id)
         {
             await using var context = await contextFactory.CreateDbContextAsync();
-            var Eliminado = await context.transacciones.Where(T => T.TransaccionId == id).ExecuteDeleteAsync() > 0;
+            var eliminado = await context.transacciones
+                .Where(t => t.TransaccionId == id)
+                .ExecuteDeleteAsync() > 0;
 
-            return Result.Success(Eliminado);
+            return Result.Success(eliminado);
         }
 
         public async Task<Result<List<Transacciones>>> GetList(Expression<Func<Transacciones, bool>> criterio)
         {
             await using var context = await contextFactory.CreateDbContextAsync();
-            return await context.transacciones.Where(criterio).AsNoTracking().ToListAsync();
+            return await context.transacciones
+                .Include(t => t.Usuario)
+                .Include(t => t.Pago)
+                .Where(criterio)
+                .AsNoTracking()
+                .ToListAsync();
         }
         public async Task<bool> Insertar(Transacciones transacciones)
         {
@@ -60,6 +71,20 @@ namespace CuentasPorPagar.Services
                 Guardando = await Editar(entidad);
             }
             return Result.Success(Guardando);
+        }
+
+        public async Task<Result> RegistrarMovimiento(int pagoId, int usuarioId, string accion, string detalle)
+        {
+            var transaccion = new Transacciones
+            {
+                PagoId = pagoId,
+                UsuarioId = usuarioId,
+                Accion = accion,
+                Fecha = DateOnly.FromDateTime(DateTime.Now),
+                Detalle = detalle
+            };
+
+            return await Guardar(transaccion);
         }
     }
 }
