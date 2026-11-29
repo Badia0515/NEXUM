@@ -24,10 +24,6 @@
                     </span>
                 </div>
             </div>
-
-            <a href="/Pagos/Index" class="btn btn-secondary bi bi-arrow-left">
-                Volver
-            </a>
         </div>
 
         <div class="card-body">
@@ -108,7 +104,7 @@
                                         }
                                     </td>
                                     <td>
-                                        @(item.Usuario?.Nombre ?? item.UsuarioId.ToString())
+                                        @(item.Usuario?.Rol ?? item.Usuario?.Nombre ?? item.UsuarioId.ToString())
                                     </td>
                                     <td class="text-center">
                                         @if (item.Accion == "Pago Emitido")

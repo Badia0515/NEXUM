@@ -45,7 +45,20 @@ namespace CuentasPorPagar.Services
         {
             await using var context = await contextFactory.CreateDbContextAsync();
             context.pagos.Add(pagos);
-            return await context.SaveChangesAsync() > 0;
+            var guardado = await context.SaveChangesAsync() > 0;
+
+            if (guardado)
+            {
+                await AgregarTransaccion(
+                    context,
+                    pagos.PagosId,
+                    ObtenerAccion(TipoAccion.PagoProgramado),
+                    $"Pago programado por RD$ {pagos.Monto:N2} ({pagos.TipoPago} - Ref: {pagos.Referencia})"
+                );
+                await context.SaveChangesAsync();
+            }
+
+            return guardado;
         }
 
         public async Task<bool> Editar(Pagos pagos)
@@ -87,43 +100,86 @@ namespace CuentasPorPagar.Services
                 {
                     factura.Estado = "Pagada";
                 }
+
+                await AgregarTransaccion(
+                    contexto,
+                    pago.PagosId,
+                    ObtenerAccion(TipoAccion.PagoAprobado),
+                    $"Pago aprobado por RD$ {pago.Monto:N2}"
+                );
+            }
+            else if (nuevoEstado == "Rechazada")
+            {
+                await AgregarTransaccion(
+                    contexto,
+                    pago.PagosId,
+                    ObtenerAccion(TipoAccion.PagoRechazado),
+                    $"Pago rechazado por RD$ {pago.Monto:N2}"
+                );
+            }
+            else if (nuevoEstado == "Emitido")
+            {
+                await AgregarTransaccion(
+                    contexto,
+                    pago.PagosId,
+                    ObtenerAccion(TipoAccion.PagoEmitido),
+                    $"Pago emitido por RD$ {pago.Monto:N2}"
+                );
             }
 
             return await contexto.SaveChangesAsync() > 0;
         }
+        private async Task AgregarTransaccion(ContextBD context, int pagoId, string accion, string detalle)
+        {
+            var usuarioId = await context.Usuario
+                .Where(u => u.Rol == "Empleado")
+                .Select(u => u.UsuarioId)
+                .FirstOrDefaultAsync();
+
+            var transaccion = new Transacciones
+            {
+                PagoId = pagoId,
+                UsuarioId = usuarioId,
+                Accion = accion,
+                Fecha = DateOnly.FromDateTime(DateTime.Now),
+                Detalle = detalle
+            };
+
+            context.transacciones.Add(transaccion);
+        }
+        private string ObtenerAccion(TipoAccion tipo)
+        {
+            if (tipo == TipoAccion.PagoProgramado)
+            {
+                return "Pago Programado";
+            }
+            else if (tipo == TipoAccion.PagoAprobado)
+            {
+                return "Pago Aprobado";
+            }
+            else if (tipo == TipoAccion.PagoRechazado)
+            {
+                return "Pago Rechazado";
+            }
+            else
+            {
+                return "Pago Emitido";
+            }
+        }
+        public enum TipoAccion
+        {
+            PagoProgramado = 1,
+            PagoAprobado = 2,
+            PagoRechazado = 3,
+            PagoEmitido = 4
+        }
         // Reporte
-        public async Task<Result<double>> GetTotalPagos()
-        {
-            await using var context = await contextFactory.CreateDbContextAsync();
 
-            var total = await context.pagos.SumAsync(p => p.Monto);
-
-            return Result.Success(total);
-        }
-
-        public async Task<Result<double>> GetTotalPorEstado(string estado)
-        {
-            await using var context = await contextFactory.CreateDbContextAsync();
-
-            var total = await context.pagos.Where(p => p.Estado == estado).SumAsync(p => p.Monto);
-
-            return Result.Success(total);
-        }
         public async Task<Result<int>> GetCantidadPorEstado(string estado)
         {
             await using var context = await contextFactory.CreateDbContextAsync();
             var cantidad = await context.pagos.CountAsync(p => p.Estado == estado);
             return Result.Success(cantidad);
         }
-
-        public async Task<Result<List<Pagos>>> GetPagosRecientes()
-        {
-            await using var context = await contextFactory.CreateDbContextAsync();
-
-            var pagos = await context.pagos.AsNoTracking().OrderByDescending(p => p.FechaProgramada).Take(5)
-                .ToListAsync();
-            return Result.Success(pagos);
-        }
-
     }
 }

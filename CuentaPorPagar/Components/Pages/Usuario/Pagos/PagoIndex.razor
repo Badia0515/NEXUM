@@ -34,7 +34,7 @@
             <div class="row g-3 align-items-end mb-4">
                 <div class="col-md-3">
                     <label class="form-label small mb-1"><strong>Filtrar por Estado</strong></label>
-                    <InputSelect class="form-select" @bind-Value="FiltroEstado">
+                    <InputSelect class="form-select" @bind-Value="FiltroEstado" @bind-Value:after="Filtro">
                         <option value="Todos">Todos los estados</option>
                         <option value="Por Aprobar">Por Aprobar</option>
                         <option value="Aprobada">Aprobada</option>
@@ -44,7 +44,7 @@
 
                 <div class="col-md-3">
                     <label class="form-label small mb-1"><strong>Proveedor</strong></label>
-                    <InputSelect class="form-select" @bind-Value="ProveedorId">
+                    <InputSelect class="form-select" @bind-Value="ProveedorId" @bind-Value:after="Filtro">
                         <option value="0">Todos los proveedores</option>
                         @foreach (var prov in proveedores)
                         {
@@ -205,6 +205,8 @@
         {
             pagos = pagos.Where(p => p.FechaProgramada <= FechaHasta.Value).ToList();
         }
+
+        pagos = pagos.OrderByDescending(p => p.PagosId).ToList();
     }
 
     public async Task Restablecer()

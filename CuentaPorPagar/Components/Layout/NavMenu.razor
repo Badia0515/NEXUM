@@ -86,21 +86,32 @@
         </AuthorizeView>
     </nav>
 
-    <nav class="nav flex-column p-3">
+    <nav class="nav flex-column px-3 py-2">
         <AuthorizeView>
             <Authorized Context="auth">
-                <div class="text-white-50 small px-1 mb-2">
-                    <div class="fw-semibold text-white">@auth.User.Identity?.Name</div>
-                    <div>Rol: @(auth.User.IsInRole("Gerente") ? "Gerente" : "Empleado")</div>
+                <div class="d-flex align-items-center gap-2 p-2 mb-2 border border-light border-opacity-25 rounded bg-white bg-opacity-10 shadow-sm w-100">
+                    <span class="badge rounded-circle bg-white bg-opacity-25 text-white p-2 d-inline-flex align-items-center justify-content-center flex-shrink-0 fw-bold">
+                        @(string.IsNullOrWhiteSpace(auth.User.Identity?.Name) ? "U" : auth.User.Identity.Name.Trim()[0].ToString().ToUpper())
+                    </span>
+
+                    <div class="d-flex flex-column flex-grow-1 overflow-hidden lh-sm">
+                        <span class="fw-semibold text-white small text-truncate">@auth.User.Identity?.Name</span>
+                        <small class="text-white-50">Rol: @(auth.User.IsInRole("Gerente") ? "Gerente" : "Empleado")</small>
+                    </div>
                 </div>
-                <form method="post" action="/auth/logout" class="mt-1">
+
+                <form method="post" action="/auth/logout" class="m-0 w-100">
                     <AntiforgeryToken />
-                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">Cerrar sesión</button>
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100 rounded py-2 fw-medium">
+                        Cerrar sesion
+                    </button>
                 </form>
             </Authorized>
             <NotAuthorized>
-                <a class="nav-link mt-2" href="/login">Iniciar sesión</a>
-                <a class="nav-link" href="/registro">Registrarse</a>
+                <div class="d-flex flex-column gap-2">
+                    <a class="nav-link text-white rounded px-3 py-2" href="/login">Iniciar sesion</a>
+                    <a class="nav-link text-white-50 rounded px-3 py-2" href="/registro">Registrarse</a>
+                </div>
             </NotAuthorized>
         </AuthorizeView>
     </nav>

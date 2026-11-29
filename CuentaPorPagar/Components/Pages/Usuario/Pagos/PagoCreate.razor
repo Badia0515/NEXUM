@@ -263,7 +263,7 @@
         pago.FechaProgramada = DateOnly.FromDateTime(DateTime.Now);
         pago.Estado = "Por Aprobar";
 
-        var result = await facturasService.GetList(f => true);
+        var result = await facturasService.GetList(f => f.Estado == "Pendiente" || f.Estado == "Vencida");
         if (result.IsSuccess && result.Value != null)
         {
             ListaFacturas = result.Value;
