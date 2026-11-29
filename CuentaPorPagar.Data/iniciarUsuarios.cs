@@ -15,7 +15,7 @@ public class iniciarUsuarios
         var hasheador = new PasswordHasher<Usuarios>();
 
         const string correoGerente = "juanPerez@cuentasporpagar.local.ad";
-        const string claveInicial = "Gerente2026";
+        const string claveInicial = "Aplicada1";
 
         bool existe = await contexto.Usuario.AnyAsync(u => u.Email == correoGerente);
         if (existe)

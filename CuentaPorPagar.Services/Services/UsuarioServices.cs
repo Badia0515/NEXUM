@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using System.Linq.Expressions;
 using CuentasPorPagar.Data.Models;
 
-namespace CuentaPorPagar.Services.Services;
+namespace CuentasPorPagar.Services;
 
 public class UsuarioServices(IDbContextFactory<ContextBD> contextFactory) : IServiceResult<Usuarios, int>
 {

@@ -1,0 +1,114 @@
+﻿@page "/registro"
+@using System.ComponentModel.DataAnnotations
+@inject UsuarioServices ServicioUsuarios;
+@inject NavigationManager Navegacion
+
+<PageTitle>Registro</PageTitle>
+
+<div class="container py-5" style="max-width: 480px;">
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h3 class="mb-3 text-center">Registro de usuario</h3>
+
+            @if (!string.IsNullOrEmpty(MensajeError))
+            {
+                <div class="alert alert-danger">@MensajeError</div>
+            }
+
+            <EditForm Model="Modelo" OnValidSubmit="RegistrarAsync" FormName="RegistroForm">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="text-danger" />
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <InputText @bind-Value="Modelo.Nombre" class="form-control" />
+                    <ValidationMessage For="() => Modelo.Nombre" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Apellido</label>
+                    <InputText @bind-Value="Modelo.Apellido" class="form-control" />
+                    <ValidationMessage For="() => Modelo.Apellido" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Correo electrónico</label>
+                    <InputText @bind-Value="Modelo.Email" class="form-control" />
+                    <ValidationMessage For="() => Modelo.Email" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Contraseña</label>
+                    <InputText type="password" @bind-Value="Modelo.Password" class="form-control" />
+                    <ValidationMessage For="() => Modelo.Password" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Confirmar contraseña</label>
+                    <InputText type="password" @bind-Value="Modelo.ConfirmarPassword" class="form-control" />
+                    <ValidationMessage For="() => Modelo.ConfirmarPassword" class="text-danger" />
+                </div>
+
+                <Button Type="ButtonType.Submit" Color="ButtonColor.Primary" Class="w-100">
+                    Registrarse
+                </Button>
+            </EditForm>
+
+            <div class="text-center mt-3">
+                <a href="/login">¿Ya tienes cuenta? Inicia sesión</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private RegistroModelo Modelo { get; set; } = new();
+
+    private string? MensajeError { get; set; }
+
+    private async Task RegistrarAsync()
+    {
+        var nuevoUsuario = new Usuarios
+        {
+            Nombre = Modelo.Nombre,
+            Apellido = Modelo.Apellido,
+            Email = Modelo.Email,
+            Password = Modelo.Password,
+            Rol = "Empleado"
+        };
+
+        bool exito = await ServicioUsuarios.Insertar(nuevoUsuario);
+        string mensaje = "No se pudo registrar el empleado (verifica si el correo ya existe).";
+
+        if (exito)
+        {
+            Navegacion.NavigateTo("/login?tipo=empleado");
+        }
+        else
+        {
+            MensajeError = mensaje;
+        }
+    }
+
+    private sealed class RegistroModelo
+    {
+        [Required(ErrorMessage = "Este campo es obligatorio")]
+        public string Nombre { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Este campo es obligatorio")]
+        public string Apellido { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Este campo es obligatorio")]
+        [EmailAddress(ErrorMessage = "Ingresa un correo válido")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Este campo es obligatorio")]
+        [MinLength(6, ErrorMessage = "Mínimo 6 caracteres")]
+        public string Password { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Este campo es obligatorio")]
+        [Compare(nameof(Password), ErrorMessage = "Las contraseñas no coinciden")]
+        public string ConfirmarPassword { get; set; } = string.Empty;
+    }
+}
