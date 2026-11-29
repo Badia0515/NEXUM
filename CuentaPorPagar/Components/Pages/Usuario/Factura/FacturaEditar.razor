@@ -1,4 +1,5 @@
 ﻿@page "/Facturas/Editar/{id:int}"
+@attribute [Authorize(Roles = "Empleado,Gerente")]
 @rendermode InteractiveServer
 @inject FacturaServices facturasService
 @inject ProveedoresService proveedoresService

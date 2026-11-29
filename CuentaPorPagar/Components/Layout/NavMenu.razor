@@ -1,6 +1,15 @@
 ﻿<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">Empleado</a>
+        <AuthorizeView>
+            <Authorized Context="auth">
+                <a class="navbar-brand" href="@(auth.User.IsInRole("Gerente") ? "/admin/panel" : "/empleado/panel")">
+                    @(auth.User.IsInRole("Gerente") ? "Administrador" : "Empleado")
+                </a>
+            </Authorized>
+            <NotAuthorized>
+                <a class="navbar-brand" href="/login">Cuentas por Pagar</a>
+            </NotAuthorized>
+        </AuthorizeView>
     </div>
 </div>
 
@@ -8,53 +17,95 @@
 
 <div class="nav-scrollable" onclick="(document.querySelector('.navbar-toggler') as HTMLElement)?.click()">
     <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Inicio
-            </NavLink>
-        </div>
+        <AuthorizeView Roles="Gerente">
+            <Authorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/admin/panel" Match="NavLinkMatch.All">
+                        <span class="bi bi-speedometer2" aria-hidden="true"></span> Panel Gerente
+                    </NavLink>
+                </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="Proveedor/Index">
-                <span class="bi bi-truck" aria-hidden="true"></span> Proveedores
-            </NavLink>
-        </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/Pagos/Aprobar">
+                        <span class="bi bi-calendar2-check" aria-hidden="true"></span> Aprobar Pagos
+                    </NavLink>
+                </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="Facturas/Index">
-                <span class="bi bi-receipt" aria-hidden="true"></span> Facturas
-            </NavLink>
-        </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/Cuentas/Index">
+                        <span class="bi bi-layers" aria-hidden="true"></span> Consultar Cuentas
+                    </NavLink>
+                </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="Pagos/index">
-                <span class="bi bi-cash-stack" aria-hidden="true"></span> Pagos Programar
-            </NavLink>
-        </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/Reportes/General">
+                        <span class="bi bi-bar-chart-fill" aria-hidden="true"></span> Reporte General
+                    </NavLink>
+                </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="Devoluciones/Index">
-                <span class="bi bi-arrow-return-left" aria-hidden="true"></span> Devoluciones
-            </NavLink>
-        </div>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/Transacciones/Index">
+                        <span class="bi bi-clock-history" aria-hidden="true"></span> Transacciones
+                    </NavLink>
+                </div>
+
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/gerente/usuarios">
+                        <span class="bi bi-people-fill" aria-hidden="true"></span> Usuarios y Roles
+                    </NavLink>
+                </div>
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="Empleado">
+            <Authorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/empleado/panel" Match="NavLinkMatch.All">
+                        <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Panel Empleado
+                    </NavLink>
+                </div>
+
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/Proveedor/Index">
+                        <span class="bi bi-truck" aria-hidden="true"></span> Proveedores
+                    </NavLink>
+                </div>
+
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/Facturas/Index">
+                        <span class="bi bi-receipt" aria-hidden="true"></span> Facturas
+                    </NavLink>
+                </div>
+
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/Pagos/Index">
+                        <span class="bi bi-cash-stack" aria-hidden="true"></span> Pagos Programar
+                    </NavLink>
+                </div>
+
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/Devoluciones/Index">
+                        <span class="bi bi-arrow-return-left" aria-hidden="true"></span> Devoluciones
+                    </NavLink>
+                </div>
+
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/Reporte/empleado">
+                        <span class="bi bi-file-earmark-bar-graph" aria-hidden="true"></span> Reporte Empleado
+                    </NavLink>
+                </div>
+            </Authorized>
+        </AuthorizeView>
     </nav>
 
     <nav class="nav flex-column p-3">
-        <AuthorizeView Roles="Gerente">
-            <Authorized>
-                <a class="nav-link" href="/gerente/usuarios">Usuarios y Empleados</a>
-            </Authorized>
-        </AuthorizeView>
-
-        <AuthorizeView Roles="Empleado,Gerente">
-            <Authorized>
-                <a class="nav-link" href="/empleado/panel">Panel Empleado</a>
-            </Authorized>
-        </AuthorizeView>
-
         <AuthorizeView>
-            <Authorized>
-                <form method="post" action="/auth/logout" class="mt-3">
+            <Authorized Context="auth">
+                <div class="text-white-50 small px-1 mb-2">
+                    <div class="fw-semibold text-white">@auth.User.Identity?.Name</div>
+                    <div>Rol: @(auth.User.IsInRole("Gerente") ? "Gerente" : "Empleado")</div>
+                </div>
+                <form method="post" action="/auth/logout" class="mt-1">
                     <AntiforgeryToken />
                     <button type="submit" class="btn btn-outline-danger btn-sm w-100">Cerrar sesión</button>
                 </form>
@@ -66,4 +117,3 @@
         </AuthorizeView>
     </nav>
 </div>
-

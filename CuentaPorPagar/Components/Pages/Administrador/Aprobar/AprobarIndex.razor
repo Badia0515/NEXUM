@@ -1,4 +1,5 @@
 ﻿@page "/Pagos/Aprobar"
+@attribute [Authorize(Roles = "Gerente")]
 @using Microsoft.AspNetCore.Components.QuickGrid
 @rendermode InteractiveServer
 @inject ProveedoresService proveedoresService

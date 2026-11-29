@@ -1,4 +1,5 @@
 ﻿@page "/Cuentas/Index"
+@attribute [Authorize(Roles = "Gerente")]
 @rendermode InteractiveServer
 @using CuentasPorPagar.Components.Pages.Administrador.Cuentas
 @inject ProveedoresService proveedoresService

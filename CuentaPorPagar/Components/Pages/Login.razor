@@ -1,6 +1,8 @@
 ﻿@page "/"
 @page "/login"
 @layout LoginLayout
+@rendermode InteractiveServer
+@inject NavigationManager Navigation
 
 <PageTitle>Iniciar sesión</PageTitle>
 
@@ -70,7 +72,24 @@
     [SupplyParameterFromQuery(Name = "returnUrl")]
     public string? ReturnUrl { get; set; }
 
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthStateTask { get; set; }
+
     private string TipoAcceso { get; set; } = "empleado";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthStateTask is not null)
+        {
+            var authState = await AuthStateTask;
+            var user = authState.User;
+            if (user.Identity?.IsAuthenticated == true)
+            {
+                var destino = user.IsInRole("Gerente") ? "/admin/panel" : "/empleado/panel";
+                Navigation.NavigateTo(destino, forceLoad: true);
+            }
+        }
+    }
 
     protected override void OnParametersSet()
     {

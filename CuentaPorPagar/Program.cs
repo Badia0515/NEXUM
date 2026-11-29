@@ -64,6 +64,7 @@ app.UseAntiforgery();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapStaticAssets();
 app.MapEndpointsAutenthication();
 
 app.MapRazorComponents<App>()

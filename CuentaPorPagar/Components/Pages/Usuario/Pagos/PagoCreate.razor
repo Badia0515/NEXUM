@@ -1,4 +1,5 @@
 ﻿@page "/Pagos/Programar"
+@attribute [Authorize(Roles = "Empleado,Gerente")]
 @using CuentasPorPagar.Data.Models
 @inject PagosService pagosService
 @inject FacturaServices facturasService

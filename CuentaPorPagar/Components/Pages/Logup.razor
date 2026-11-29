@@ -1,4 +1,5 @@
 ﻿@page "/registro"
+@layout LoginLayout
 @using System.ComponentModel.DataAnnotations
 @inject UsuarioServices ServicioUsuarios;
 @inject NavigationManager Navegacion
@@ -15,44 +16,47 @@
                 <div class="alert alert-danger">@MensajeError</div>
             }
 
-            <EditForm Model="Modelo" OnValidSubmit="RegistrarAsync" FormName="RegistroForm">
-                <DataAnnotationsValidator />
-                <ValidationSummary class="text-danger" />
+            @if (Modelo is not null)
+            {
+                <EditForm Model="Modelo" OnValidSubmit="RegistrarAsync" FormName="RegistroForm">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="text-danger" />
 
-                <div class="mb-3">
-                    <label class="form-label">Nombre</label>
-                    <InputText @bind-Value="Modelo.Nombre" class="form-control" />
-                    <ValidationMessage For="() => Modelo.Nombre" class="text-danger" />
-                </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nombre</label>
+                        <InputText @bind-Value="Modelo.Nombre" class="form-control" />
+                        <ValidationMessage For="() => Modelo.Nombre" class="text-danger" />
+                    </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Apellido</label>
-                    <InputText @bind-Value="Modelo.Apellido" class="form-control" />
-                    <ValidationMessage For="() => Modelo.Apellido" class="text-danger" />
-                </div>
+                    <div class="mb-3">
+                        <label class="form-label">Apellido</label>
+                        <InputText @bind-Value="Modelo.Apellido" class="form-control" />
+                        <ValidationMessage For="() => Modelo.Apellido" class="text-danger" />
+                    </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Correo electrónico</label>
-                    <InputText @bind-Value="Modelo.Email" class="form-control" />
-                    <ValidationMessage For="() => Modelo.Email" class="text-danger" />
-                </div>
+                    <div class="mb-3">
+                        <label class="form-label">Correo electrónico</label>
+                        <InputText @bind-Value="Modelo.Email" class="form-control" />
+                        <ValidationMessage For="() => Modelo.Email" class="text-danger" />
+                    </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Contraseña</label>
-                    <InputText type="password" @bind-Value="Modelo.Password" class="form-control" />
-                    <ValidationMessage For="() => Modelo.Password" class="text-danger" />
-                </div>
+                    <div class="mb-3">
+                        <label class="form-label">Contraseña</label>
+                        <InputText type="password" @bind-Value="Modelo.Password" class="form-control" />
+                        <ValidationMessage For="() => Modelo.Password" class="text-danger" />
+                    </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Confirmar contraseña</label>
-                    <InputText type="password" @bind-Value="Modelo.ConfirmarPassword" class="form-control" />
-                    <ValidationMessage For="() => Modelo.ConfirmarPassword" class="text-danger" />
-                </div>
+                    <div class="mb-3">
+                        <label class="form-label">Confirmar contraseña</label>
+                        <InputText type="password" @bind-Value="Modelo.ConfirmarPassword" class="form-control" />
+                        <ValidationMessage For="() => Modelo.ConfirmarPassword" class="text-danger" />
+                    </div>
 
-                <Button Type="ButtonType.Submit" Color="ButtonColor.Primary" Class="w-100">
-                    Registrarse
-                </Button>
-            </EditForm>
+                    <button type="submit" class="btn btn-primary w-100">
+                        Registrarse
+                    </button>
+                </EditForm>
+            }
 
             <div class="text-center mt-3">
                 <a href="/login">¿Ya tienes cuenta? Inicia sesión</a>
@@ -63,12 +67,20 @@
 
 @code {
     [SupplyParameterFromForm]
-    private RegistroModelo Modelo { get; set; } = new();
+    private RegistroModelo? Modelo { get; set; }
 
     private string? MensajeError { get; set; }
 
+    protected override void OnInitialized()
+    {
+        Modelo ??= new();
+    }
+
     private async Task RegistrarAsync()
     {
+        if (Modelo is null)
+            return;
+
         var nuevoUsuario = new Usuarios
         {
             Nombre = Modelo.Nombre,

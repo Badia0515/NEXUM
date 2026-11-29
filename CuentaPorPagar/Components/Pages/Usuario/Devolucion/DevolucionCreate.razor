@@ -1,4 +1,5 @@
 ﻿@page "/Devoluciones/Create"
+@attribute [Authorize(Roles = "Empleado,Gerente")]
 @rendermode InteractiveServer
 @inject DevolucionesService devolucionesService
 @inject FacturaServices facturasService

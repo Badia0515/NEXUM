@@ -20,8 +20,9 @@ public static class EndpointsAutenticacion
             [FromForm] string? tipoAcceso,
             [FromForm] string? returnUrl,
             HttpContext httpContext,
-            ContextBD contexto) =>
+            IDbContextFactory<ContextBD> contextFactory) =>
         {
+            await using var contexto = await contextFactory.CreateDbContextAsync();
             var correoBuscado = email.Trim().ToLowerInvariant();
             var usuario = await contexto.Usuario
                 .FirstOrDefaultAsync(u => u.Email.ToLower() == correoBuscado);
@@ -66,12 +67,17 @@ public static class EndpointsAutenticacion
 
             if (!string.IsNullOrWhiteSpace(returnUrl) && Uri.IsWellFormedUriString(returnUrl, UriKind.Relative))
             {
-                return Results.Redirect(returnUrl);
+                var ruta = returnUrl.StartsWith('/') ? returnUrl : "/" + returnUrl.TrimStart('/');
+                if (!ruta.Equals("/", StringComparison.OrdinalIgnoreCase)
+                    && !ruta.StartsWith("/login", StringComparison.OrdinalIgnoreCase))
+                {
+                    return Results.Redirect(ruta);
+                }
             }
 
             // Enviamos a la pantalla correspondiente según el rol
             var destino = string.Equals(usuario.Rol, "Gerente", StringComparison.OrdinalIgnoreCase)
-                ? "/gerente/usuarios"
+                ? "/admin/panel"
                 : "/empleado/panel";
 
             return Results.Redirect(destino);

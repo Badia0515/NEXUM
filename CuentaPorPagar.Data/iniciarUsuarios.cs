@@ -11,13 +11,14 @@ public class iniciarUsuarios
     public static async Task CrearAdministradorAsync(IServiceProvider servicios)
     {
         using var scope = servicios.CreateScope();
-        var contexto = scope.ServiceProvider.GetRequiredService<ContextBD>();
+        var contextFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<ContextBD>>();
+        await using var contexto = await contextFactory.CreateDbContextAsync();
         var hasheador = new PasswordHasher<Usuarios>();
 
         const string correoGerente = "juanPerez@cuentasporpagar.local.ad";
         const string claveInicial = "Aplicada1";
 
-        bool existe = await contexto.Usuario.AnyAsync(u => u.Email == correoGerente);
+        bool existe = await contexto.Usuario.AnyAsync(u => u.Email.ToLower() == correoGerente.ToLower());
         if (existe)
             return;
 

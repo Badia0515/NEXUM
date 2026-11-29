@@ -3,7 +3,14 @@
 @code {
 	protected override void OnInitialized()
 	{
-		var rutaRetorno = Uri.EscapeDataString(Navigation.ToBaseRelativePath(Navigation.Uri));
-		Navigation.NavigateTo($"/login?returnURL={rutaRetorno}", forceLoad: true);
+		var rutaRelativa = Navigation.ToBaseRelativePath(Navigation.Uri);
+		if (string.IsNullOrWhiteSpace(rutaRelativa) || rutaRelativa.StartsWith("login", StringComparison.OrdinalIgnoreCase))
+		{
+			Navigation.NavigateTo("/login", forceLoad: true);
+			return;
+		}
+
+		var rutaRetorno = Uri.EscapeDataString("/" + rutaRelativa.TrimStart('/'));
+		Navigation.NavigateTo($"/login?returnUrl={rutaRetorno}", forceLoad: true);
 	}
 }

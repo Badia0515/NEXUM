@@ -101,4 +101,17 @@ public class UsuarioServices(IDbContextFactory<ContextBD> contextFactory) : ISer
 
         return usuario;
     }
+
+    public async Task<bool> CambiarRolAsync(int usuarioId, string nuevoRol)
+    {
+        if (nuevoRol != "Empleado" && nuevoRol != "Gerente")
+            return false;
+
+        await using var contexto = await contextFactory.CreateDbContextAsync();
+        var filas = await contexto.Usuario
+            .Where(u => u.UsuarioId == usuarioId)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.Rol, nuevoRol));
+
+        return filas > 0;
+    }
 }
