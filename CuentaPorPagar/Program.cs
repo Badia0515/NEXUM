@@ -57,7 +57,7 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseStaticFiles();
+
 app.UseAntiforgery();
 
 // Primero autenticación y luego autorización
