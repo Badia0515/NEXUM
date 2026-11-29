@@ -12,7 +12,7 @@
             </p>
             <AuthorizeView>
                 <Authorized Context="auth">
-                    <a href="@(auth.User.IsInRole("Gerente") ? "/admin/panel" : "/empleado/panel")" class="btn btn-primary">
+                    <a href="@(auth.User.IsInRole("Gerente") ? "/Reportes/General" : "/empleado/panel")" class="btn btn-primary">
                         Ir a mi panel
                     </a>
                 </Authorized>

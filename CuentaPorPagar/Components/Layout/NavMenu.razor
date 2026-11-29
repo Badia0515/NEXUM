@@ -2,7 +2,7 @@
     <div class="container-fluid">
         <AuthorizeView>
             <Authorized Context="auth">
-                <a class="navbar-brand" href="@(auth.User.IsInRole("Gerente") ? "/admin/panel" : "/empleado/panel")">
+                <a class="navbar-brand" href="@(auth.User.IsInRole("Gerente") ? "/Reportes/General" : "/empleado/panel")">
                     @(auth.User.IsInRole("Gerente") ? "Administrador" : "Empleado")
                 </a>
             </Authorized>
@@ -20,8 +20,8 @@
         <AuthorizeView Roles="Gerente">
             <Authorized>
                 <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="/admin/panel" Match="NavLinkMatch.All">
-                        <span class="bi bi-speedometer2" aria-hidden="true"></span> Panel Gerente
+                    <NavLink class="nav-link" href="/Reportes/General" Match="NavLinkMatch.All">
+                        <span class="bi bi-bar-chart-fill" aria-hidden="true"></span> Reporte General
                     </NavLink>
                 </div>
 
@@ -34,12 +34,6 @@
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="/Cuentas/Index">
                         <span class="bi bi-layers" aria-hidden="true"></span> Consultar Cuentas
-                    </NavLink>
-                </div>
-
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="/Reportes/General">
-                        <span class="bi bi-bar-chart-fill" aria-hidden="true"></span> Reporte General
                     </NavLink>
                 </div>
 

@@ -16,7 +16,7 @@
                         <div class="alert alert-danger shadow-sm">
                             <h5 class="alert-heading">Acceso denegado</h5>
                             <p class="mb-2">No tienes permisos para acceder a esta sección.</p>
-                            <a href="@(context.User.IsInRole("Gerente") ? "/admin/panel" : "/empleado/panel")" class="btn btn-sm btn-outline-danger">
+                            <a href="@(context.User.IsInRole("Gerente") ? "/Reportes/General" : "/empleado/panel")" class="btn btn-sm btn-outline-danger">
                                 Volver a mi panel
                             </a>
                         </div>
