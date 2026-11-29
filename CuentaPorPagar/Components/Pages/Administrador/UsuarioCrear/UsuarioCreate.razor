@@ -1,0 +1,191 @@
+﻿@page "/gerente/usuarios/crear"
+@attribute [Authorize(Roles = "Gerente,Administrador")]
+@rendermode InteractiveServer
+@using System.ComponentModel.DataAnnotations
+@using CuentasPorPagar.Data
+@using CuentasPorPagar.Data.Models
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<ContextBD> DbFactory
+@inject NavigationManager navigationManager
+
+<PageTitle>Crear Usuario</PageTitle>
+
+<div class="container mt-4">
+    <div class="card shadow-lg">
+        @* Encabezado principal *@
+        <div class="card-header d-flex align-items-center gap-3">
+            <div class="bg-success text-white rounded p-2 d-flex align-items-center justify-content-center">
+                <label class="bi bi-person-plus fs-4 mb-0"></label>
+            </div>
+            <div>
+                <h5 class="card-title mb-0">Crear Usuario</h5>
+                <span class="text-muted">
+                    Registra un nuevo usuario y asigna su rol en el sistema
+                </span>
+            </div>
+        </div>
+
+        <EditForm Model="Modelo" OnValidSubmit="Guardar" FormName="CrearUsuario">
+            <DataAnnotationsValidator />
+
+            <div class="card-body">
+                @* Tarjeta 1: Datos del Usuario *@
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header bg-success text-white d-flex align-items-center gap-2">
+                        <label class="bi bi-person-vcard mb-0"></label>
+                        <h6 class="mb-0">Datos del Usuario</h6>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    <strong>Nombre <span class="text-danger">*</span></strong>
+                                </label>
+                                <InputText class="form-control" placeholder="Ingrese el nombre" @bind-Value="Modelo.Nombre" />
+                                <ValidationMessage For="@(() => Modelo.Nombre)" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    <strong>Apellido <span class="text-danger">*</span></strong>
+                                </label>
+                                <InputText class="form-control" placeholder="Ingrese el apellido" @bind-Value="Modelo.Apellido" />
+                                <ValidationMessage For="@(() => Modelo.Apellido)" />
+                            </div>
+
+                            <div class="col-md-5">
+                                <label class="form-label">
+                                    <strong>Correo electronico <span class="text-danger">*</span></strong>
+                                </label>
+                                <InputText class="form-control" placeholder="Ingrese el correo electronico" @bind-Value="Modelo.Email" />
+                                <ValidationMessage For="@(() => Modelo.Email)" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    <strong>Contrasena <span class="text-danger">*</span></strong>
+                                </label>
+                                <div class="input-group">
+                                    <input type="@(MostrarPassword ? "text" : "password")"
+                                           class="form-control"
+                                           placeholder="Ingrese la contrasena"
+                                           @bind="Modelo.Password" />
+                                    <button type="button"
+                                            class="btn btn-outline-secondary"
+                                            @onclick="() => MostrarPassword = !MostrarPassword">
+                                        <span class="bi @(MostrarPassword ? "bi-eye-slash" : "bi-eye")"></span>
+                                    </button>
+                                </div>
+                                <ValidationMessage For="@(() => Modelo.Password)" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">
+                                    <strong>Rol <span class="text-danger">*</span></strong>
+                                </label>
+                                <InputSelect class="form-select" @bind-Value="Modelo.Rol">
+                                    <option value="">Seleccione un rol</option>
+                                    <option value="Empleado">Empleado</option>
+                                    <option value="Gerente">Gerente</option>
+                                </InputSelect>
+                                <ValidationMessage For="@(() => Modelo.Rol)" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Error))
+                {
+                    <div class="alert alert-danger mt-2 mb-0" role="alert">
+                        @Error
+                    </div>
+                }
+            </div>
+
+            @* Footer con botones a la derecha *@
+            <div class="card-footer d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-outline-secondary bi bi-arrow-counterclockwise" @onclick="Restablecer">
+                    Restablecer
+                </button>
+                <button type="button" class="btn btn-secondary bi bi-arrow-left" @onclick="Volver">
+                    Volver
+                </button>
+                <button type="submit" class="btn btn-success bi bi-floppy">
+                    Guardar
+                </button>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    public CrearUsuarioModel Modelo { get; set; } = new CrearUsuarioModel();
+    public string Error { get; set; } = string.Empty;
+    public bool MostrarPassword { get; set; }
+
+    private async Task Guardar()
+    {
+        Error = string.Empty;
+
+        await using var contexto = await DbFactory.CreateDbContextAsync();
+
+        var correoNormalizado = Modelo.Email.Trim().ToLowerInvariant();
+        var existe = await contexto.Usuario.AnyAsync(u => u.Email.ToLower() == correoNormalizado);
+        if (existe)
+        {
+            Error = "Ya existe un usuario registrado con ese correo electronico.";
+            return;
+        }
+
+        var usuario = new Usuarios
+        {
+            Nombre = Modelo.Nombre.Trim(),
+            Apellido = Modelo.Apellido.Trim(),
+            Email = Modelo.Email.Trim(),
+            Rol = Modelo.Rol
+        };
+
+        var hasheador = new PasswordHasher<Usuarios>();
+        usuario.Password = hasheador.HashPassword(usuario, Modelo.Password);
+
+        contexto.Usuario.Add(usuario);
+        await contexto.SaveChangesAsync();
+
+        navigationManager.NavigateTo("/gerente/usuarios");
+    }
+
+    private void Restablecer()
+    {
+        Modelo = new CrearUsuarioModel();
+        Error = string.Empty;
+        MostrarPassword = false;
+    }
+
+    private void Volver()
+    {
+        navigationManager.NavigateTo("/gerente/usuarios");
+    }
+
+    public class CrearUsuarioModel
+    {
+        [Required(ErrorMessage = "El nombre es obligatorio.")]
+        public string Nombre { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "El apellido es obligatorio.")]
+        public string Apellido { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "El correo electronico es obligatorio.")]
+        [EmailAddress(ErrorMessage = "Ingrese un correo valido.")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "La contrasena es obligatoria.")]
+        [MinLength(4, ErrorMessage = "Debe tener al menos 4 caracteres.")]
+        public string Password { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Debe seleccionar un rol.")]
+        public string Rol { get; set; } = string.Empty;
+    }
+}
