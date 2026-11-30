@@ -62,6 +62,14 @@ builder.Services.AddSignalR();
 
 var app = builder.Build();
 
+app.Use((context, next) =>
+{
+    _ = context.Connection.LocalIpAddress;
+    _ = context.Connection.RemoteIpAddress;
+
+    return next(context);
+});
+
 // Crea el usuario Gerente inicial si aún no existe en la BD
 await iniciarUsuarios.CrearAdministradorAsync(app.Services);
 
