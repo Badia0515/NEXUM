@@ -1,0 +1,106 @@
+﻿@page "/"
+@page "/login"
+@layout LoginLayout
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Components.Authorization
+@inject NavigationManager Navigation
+
+<PageTitle>Iniciar sesión</PageTitle>
+
+<div class="FondoLogin d-flex align-items-center justify-content-center min-vh-100 p-3">
+    <div class="container" style="max-width: 460px;">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h3 class="mb-3 text-center">Iniciar sesion</h3>
+
+                <!-- Botones para alternar entre acceso de Empleado y Gerente -->
+                <div class="btn-group w-100 mb-3" role="group">
+                    <button type="button"
+                            class="btn @(TipoAcceso == "empleado" ? "btn-primary" : "btn-outline-primary")"
+                            @onclick='() => SeleccionarTipo("empleado")'>
+                        Login Empleado
+                    </button>
+                    <button type="button"
+                            class="btn @(TipoAcceso == "gerente" ? "btn-dark" : "btn-outline-dark")"
+                            @onclick='() => SeleccionarTipo("gerente")'>
+                        Login Gerente
+                    </button>
+                </div>
+
+                <p class="text-muted small text-center mb-3">
+                    Acceso seleccionado: <strong>@(TipoAcceso == "gerente" ? "Gerente" : "Empleado")</strong>
+                </p>
+
+                @if (!string.IsNullOrEmpty(Error))
+                {
+                    <div class="alert alert-danger">@Error</div>
+                }
+
+                <!-- Envía los datos por POST al endpoint /auth/login -->
+                <form method="post" action="/auth/login">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="tipoAcceso" value="@TipoAcceso" />
+                    <input type="hidden" name="returnUrl" value="@ReturnUrl" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Correo electrónico</label>
+                        <input type="email" name="email" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" name="password" class="form-control" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">
+                        Entrar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "tipo")]
+    public string? TipoQuery { get; set; }
+
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? Error { get; set; }
+
+    [SupplyParameterFromQuery(Name = "returnUrl")]
+    public string? ReturnUrl { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthStateTask { get; set; }
+
+    private string TipoAcceso { get; set; } = "empleado";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthStateTask is not null)
+        {
+            var authState = await AuthStateTask;
+            var user = authState.User;
+            if (user.Identity?.IsAuthenticated == true)
+            {
+                var destino = user.IsInRole("Gerente") ? "/Reportes/General" : "/Reporte/empleado";
+                Navigation.NavigateTo(destino, forceLoad: true);
+            }
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (!string.IsNullOrWhiteSpace(TipoQuery))
+        {
+            TipoAcceso = TipoQuery.ToLowerInvariant() == "gerente" ? "gerente" : "empleado";
+        }
+    }
+
+    private void SeleccionarTipo(string tipo)
+    {
+        TipoAcceso = tipo;
+        Error = null;
+    }
+}

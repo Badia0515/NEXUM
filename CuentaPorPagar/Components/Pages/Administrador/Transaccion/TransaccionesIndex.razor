@@ -1,25 +1,37 @@
 ﻿@page "/Transacciones/Index"
+@attribute [Authorize(Roles = "Gerente,Administrador")]
 @rendermode InteractiveServer
+@using CuentasPorPagar.Data.Models
+@using CuentasPorPagar.Services
+@using Microsoft.AspNetCore.Authorization
 @inject TransaccionServices transaccionesService
 @inject NavigationManager navigationManager
+
 <PageTitle>Historial de Transacciones</PageTitle>
 
 <div class="container mt-4">
     <div class="card shadow-lg">
-        <div class="card-header">
-            <h5 class="card-title mb-0">Historial de Transacciones</h5>
-            <p class="text-muted mb-0">
-                Auditoria y seguimiento de movimientos realizados en pagos
-            </p>
+        @* Encabezado principal *@
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-success text-white rounded p-2 d-flex align-items-center justify-content-center">
+                    <label class="bi bi-clock-history fs-4 mb-0"></label>
+                </div>
+                <div>
+                    <h5 class="card-title mb-0">Historial de Transacciones</h5>
+                    <span class="text-muted">
+                        Auditoria y seguimiento de movimientos realizados en pagos
+                    </span>
+                </div>
+            </div>
         </div>
 
         <div class="card-body">
-
             @* Filtros *@
-            <div class="row align-items-end mb-4">
-                <div class="col-md-3 mb-2">
-                    <label class="form-label"><strong>Accion:</strong></label>
-                    <InputSelect class="form-select" @bind-Value="FiltroAccion">
+            <div class="row g-3 align-items-end mb-4">
+                <div class="col-md-3">
+                    <label class="form-label mb-1"><strong>Accion</strong></label>
+                    <InputSelect class="form-select" @bind-Value="FiltroAccion" @bind-Value:after="Filtro">
                         <option value="Todos">Todos</option>
                         <option value="Pago Programado">Pago Programado</option>
                         <option value="Pago Aprobado">Pago Aprobado</option>
@@ -28,61 +40,63 @@
                     </InputSelect>
                 </div>
 
-                <div class="col-md-3 mb-2">
-                    <label class="form-label"><strong>Desde:</strong></label>
+                <div class="col-md-3">
+                    <label class="form-label mb-1"><strong>Desde</strong></label>
                     <InputDate class="form-control" @bind-Value="FechaDesde" />
                 </div>
 
-                <div class="col-md-3 mb-2">
-                    <label class="form-label"><strong>Hasta:</strong></label>
+                <div class="col-md-3">
+                    <label class="form-label mb-1"><strong>Hasta</strong></label>
                     <InputDate class="form-control" @bind-Value="FechaHasta" />
                 </div>
 
-                <div class="col-md-3 mb-2 d-flex gap-2">
-                    <button type="button" class="btn btn-success" @onclick="Buscar">
-                        Buscar
-                    </button>
-
-                    <button type="button" class="btn btn-secondary" @onclick="Restablecer">
-                        Limpiar
-                    </button>
+                <div class="col-md-3">
+                    <label class="form-label mb-1 d-none d-md-block">&nbsp;</label>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-success bi bi-search" @onclick="Filtro">
+                            Buscar
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary bi bi-arrow-clockwise" @onclick="Restablecer">
+                            Limpiar
+                        </button>
+                    </div>
                 </div>
             </div>
 
             @* Tabla de transacciones *@
             <div class="table-responsive">
-                <table class="table table-bordered table-hover align-middle">
+                <table class="table table-hover align-middle">
                     <thead class="table-success">
                         <tr>
-                            <th>Id Transaccion</th>
+                            <th>ID</th>
                             <th>Id Pago</th>
                             <th>No. Factura</th>
                             <th>Usuario</th>
-                            <th>Accion</th>
+                            <th class="text-center">Accion</th>
                             <th>Fecha</th>
                             <th>Detalle</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @if (ListaTransacciones.Count == 0)
+                        @if (transacciones.Count == 0)
                         {
                             <tr>
-                                <td colspan="7" class="text-center text-muted py-3">
+                                <td colspan="7" class="text-center text-muted py-4">
                                     No hay transacciones registradas para mostrar.
                                 </td>
                             </tr>
                         }
                         else
                         {
-                            @foreach (var item in ListaTransacciones)
+                            @foreach (var item in transacciones)
                             {
                                 <tr>
-                                    <td>@item.TransaccionId</td>
-                                    <td>@item.PagoId</td>
+                                    <td class="fw-semibold">@item.TransaccionId.ToString("D3")</td>
+                                    <td>@item.PagoId.ToString("D3")</td>
                                     <td>
                                         @if (item.Pago != null)
                                         {
-                                            @item.Pago.FacturaId
+                                            <span>F-@item.Pago.FacturaId.ToString("D4")</span>
                                         }
                                         else
                                         {
@@ -90,35 +104,28 @@
                                         }
                                     </td>
                                     <td>
-                                        @if (item.Usuario != null)
-                                        {
-                                            @item.Usuario.Nombre
-                                        }
-                                        else
-                                        {
-                                            @item.UsuarioId
-                                        }
+                                        @(item.Usuario != null ? $"{item.Usuario.Nombre} {item.Usuario.Apellido}".Trim() : item.UsuarioId.ToString())
                                     </td>
-                                    <td>
+                                    <td class="text-center">
                                         @if (item.Accion == "Pago Emitido")
                                         {
-                                            <span class="badge bg-success">@item.Accion</span>
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1">@item.Accion</span>
                                         }
                                         else if (item.Accion == "Pago Aprobado")
                                         {
-                                            <span class="badge bg-info text-dark">@item.Accion</span>
+                                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-3 py-1">@item.Accion</span>
                                         }
                                         else if (item.Accion == "Pago Programado")
                                         {
-                                            <span class="badge bg-warning text-dark">@item.Accion</span>
+                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-1">@item.Accion</span>
                                         }
                                         else if (item.Accion == "Pago Rechazado")
                                         {
-                                            <span class="badge bg-danger">@item.Accion</span>
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1">@item.Accion</span>
                                         }
                                         else
                                         {
-                                            <span class="badge bg-secondary">@item.Accion</span>
+                                            <span class="badge bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle px-3 py-1">@item.Accion</span>
                                         }
                                     </td>
                                     <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
@@ -130,56 +137,65 @@
                 </table>
             </div>
 
-            <div class="d-flex justify-content-between align-items-center mt-3">
-                <span class="text-muted">Total de registros: @ListaTransacciones.Count</span>
-                <a href="/Pagos/Index" class="btn btn-secondary">
-                    Volver
-                </a>
+            @* Barra inferior de resumen *@
+            <div class="alert alert-success d-flex align-items-center gap-2 mb-0 mt-3">
+                <label class="bi bi-layers mb-0">
+                    <strong> Total de registros de transacciones: @transacciones.Count</strong>
+                </label>
             </div>
-
         </div>
     </div>
 </div>
 
 @code {
-    public List<Transacciones> ListaTransacciones { get; set; } = new List<Transacciones>();
+    public List<Transacciones> transacciones { get; set; } = new List<Transacciones>();
     public string FiltroAccion { get; set; } = "Todos";
-    public DateOnly FechaDesde { get; set; } = DateOnly.FromDateTime(DateTime.Now.AddMonths(-1));
-    public DateOnly FechaHasta { get; set; } = DateOnly.FromDateTime(DateTime.Now);
+    public DateOnly? FechaDesde { get; set; }
+    public DateOnly? FechaHasta { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        var result = await transaccionesService.GetList(t => true);
-        if (result.IsSuccess)
-        {
-            ListaTransacciones = result.Value.OrderByDescending(t => t.TransaccionId).ToList();
-        }
+        await Filtro();
     }
 
-    private async Task Buscar()
+    public async Task Filtro()
     {
-        var result = await transaccionesService.GetList(t =>
-            (FiltroAccion == "Todos" || t.Accion == FiltroAccion) &&
-            t.Fecha >= FechaDesde &&
-            t.Fecha <= FechaHasta
-        );
-
-        if (result.IsSuccess)
+        var result = await transaccionesService.GetList(t => true);
+        if (result.IsSuccess && result.Value != null)
         {
-            ListaTransacciones = result.Value.OrderByDescending(t => t.TransaccionId).ToList();
+            transacciones = result.Value;
         }
+        else
+        {
+            transacciones = new List<Transacciones>();
+        }
+
+        if (FiltroAccion != "Todos")
+        {
+            transacciones = transacciones.Where(t => t.Accion == FiltroAccion).ToList();
+        }
+
+        if (FechaDesde.HasValue)
+        {
+            transacciones = transacciones.Where(t => t.Fecha >= FechaDesde.Value).ToList();
+        }
+
+        if (FechaHasta.HasValue)
+        {
+            transacciones = transacciones.Where(t => t.Fecha <= FechaHasta.Value).ToList();
+        }
+
+        transacciones = transacciones
+            .OrderByDescending(t => t.TransaccionId)
+            .ToList();
     }
 
-    private async Task Restablecer()
+    public async Task Restablecer()
     {
         FiltroAccion = "Todos";
-        FechaDesde = DateOnly.FromDateTime(DateTime.Now.AddMonths(-1));
-        FechaHasta = DateOnly.FromDateTime(DateTime.Now);
+        FechaDesde = null;
+        FechaHasta = null;
 
-        var result = await transaccionesService.GetList(t => true);
-        if (result.IsSuccess)
-        {
-            ListaTransacciones = result.Value.OrderByDescending(t => t.TransaccionId).ToList();
-        }
+        await Filtro();
     }
 }

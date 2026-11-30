@@ -1,4 +1,5 @@
 ﻿@page "/Devoluciones/Edit/{id:int}"
+@attribute [Authorize(Roles = "Empleado,Gerente")]
 @rendermode InteractiveServer
 @inject DevolucionesService devolucionesService
 @inject FacturaServices facturasService
@@ -219,7 +220,7 @@
             FacturaSeleccionada = factura;
 
             double totalAbonado = 0;
-            var resPagos = await pagosService.GetList(p => p.FacturaId == factura.FacturasId && p.Estado == "Pagado");
+            var resPagos = await pagosService.GetList(p => p.FacturaId == factura.FacturasId && (p.Estado == "Aprobada" || p.Estado == "Pagado" || p.Estado == "Emitido"));
             if (resPagos.IsSuccess && resPagos.Value != null)
             {
                 totalAbonado = resPagos.Value.Sum(p => p.Monto);
@@ -244,7 +245,7 @@
 
     private async Task Guardar()
     {
-        if (Devolucion.FacturasId == 0 || Devolucion.Monto <= 0 || Devolucion.Monto > SaldoPendiente)
+        if (Devolucion.FacturasId == 0 || FacturaSeleccionada == null || Devolucion.Monto <= 0 || Devolucion.Monto > ObtenerMontoFactura(FacturaSeleccionada))
         {
             return;
         }

@@ -1,4 +1,6 @@
 ﻿@page "/Pagos/Programar"
+@attribute [Authorize(Roles = "Empleado,Gerente")]
+@using System.Security.Claims
 @using CuentasPorPagar.Data.Models
 @inject PagosService pagosService
 @inject FacturaServices facturasService
@@ -240,9 +242,33 @@
                         <button type="button" class="btn btn-secondary bi bi-arrow-left" @onclick="Cancelar">
                             Volver
                         </button>
-                        <button type="submit" class="btn btn-success bi bi-floppy">
+                        <button type="button" class="btn btn-success bi bi-floppy" data-bs-toggle="modal" data-bs-target="#modalConfirmarPago">
                             Guardar
                         </button>
+                    </div>
+                </div>
+            </div>
+
+            @* Modal de confirmación *@
+            <div class="modal" id="modalConfirmarPago" tabindex="-1" role="dialog" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Confirmar Programaci&oacute;n</h5>
+                        </div>
+
+                        <div class="modal-body">
+                            <p>&iquest;Est&aacute;s seguro de que deseas programar este pago?</p>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-success" data-bs-dismiss="modal">
+                                Confirmar
+                            </button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                Cerrar
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -251,6 +277,9 @@
 </div>
 
 @code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthStateTask { get; set; }
+
     public Pagos pago { get; set; } = new Pagos();
     public List<Facturas> ListaFacturas { get; set; } = new List<Facturas>();
     public Facturas FacturaSeleccionada { get; set; } = new Facturas();
@@ -260,9 +289,9 @@
     protected override async Task OnInitializedAsync()
     {
         pago.FechaProgramada = DateOnly.FromDateTime(DateTime.Now);
-        pago.Estado = "Pendiente de aprobacion";
+        pago.Estado = "Por Aprobar";
 
-        var result = await facturasService.GetList(f => true);
+        var result = await facturasService.GetList(f => f.Estado == "Pendiente" || f.Estado == "Vencida");
         if (result.IsSuccess && result.Value != null)
         {
             ListaFacturas = result.Value;
@@ -287,10 +316,10 @@
             MontoFactura = ObtenerMontoFactura(FacturaSeleccionada);
 
             double totalPagado = 0;
-            var resPagos = await pagosService.GetList(p => p.FacturaId == encontrada.FacturasId && p.Estado == "Pagado");
-            if (resPagos.IsSuccess && resPagos.Value != null)
+            var resultPagos = await pagosService.GetList(p => p.FacturaId == encontrada.FacturasId && p.Estado == "Aprobada");
+            if (resultPagos.IsSuccess && resultPagos.Value != null)
             {
-                totalPagado = resPagos.Value.Sum(p => p.Monto);
+                totalPagado = resultPagos.Value.Sum(p => p.Monto);
             }
 
             SaldoPendiente = MontoFactura - totalPagado;
@@ -317,9 +346,19 @@
             return;
         }
 
-        pago.Estado = "Pendiente de aprobacion";
+        pago.Estado = "Por Aprobar";
 
-        var result = await pagosService.Guardar(pago);
+        int? usuarioId = null;
+        if (AuthStateTask != null)
+        {
+            var authState = await AuthStateTask;
+            if (int.TryParse(authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var uid))
+            {
+                usuarioId = uid;
+            }
+        }
+
+        var result = await pagosService.Guardar(pago, usuarioId);
         if (result.IsSuccess)
         {
             navigationManager.NavigateTo("/Pagos/Index");

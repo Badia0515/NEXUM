@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace CuentaPorPagar.Data.Migrations;
 
 /// <inheritdoc />
-public partial class _20261125210554_proveedor : Migration
+public partial class _20261130035812_NEXUMdbo : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -30,19 +30,20 @@ public partial class _20261125210554_proveedor : Migration
             });
 
         migrationBuilder.CreateTable(
-            name: "Usuarios",
+            name: "Usuario",
             columns: table => new
             {
                 UsuarioId = table.Column<int>(type: "int", nullable: false)
                     .Annotation("SqlServer:Identity", "1, 1"),
                 Nombre = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                Apellido = table.Column<string>(type: "nvarchar(max)", nullable: false),
                 Email = table.Column<string>(type: "nvarchar(max)", nullable: false),
                 Password = table.Column<string>(type: "nvarchar(max)", nullable: false),
                 Rol = table.Column<string>(type: "nvarchar(max)", nullable: false)
             },
             constraints: table =>
             {
-                table.PrimaryKey("PK_Usuarios", x => x.UsuarioId);
+                table.PrimaryKey("PK_Usuario", x => x.UsuarioId);
             });
 
         migrationBuilder.CreateTable(
@@ -54,6 +55,7 @@ public partial class _20261125210554_proveedor : Migration
                 NumFactura = table.Column<int>(type: "int", nullable: false),
                 ProveedorId = table.Column<int>(type: "int", nullable: false),
                 Fecha = table.Column<DateOnly>(type: "date", nullable: false),
+                FechaVencimiento = table.Column<DateOnly>(type: "date", nullable: false),
                 Estado = table.Column<string>(type: "nvarchar(max)", nullable: false)
             },
             constraints: table =>
@@ -76,8 +78,7 @@ public partial class _20261125210554_proveedor : Migration
                 FacturasId = table.Column<int>(type: "int", nullable: false),
                 Fecha = table.Column<DateOnly>(type: "date", nullable: false),
                 Monto = table.Column<double>(type: "float", nullable: false),
-                Motivo = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                Estado = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                Motivo = table.Column<string>(type: "nvarchar(max)", nullable: false)
             },
             constraints: table =>
             {
@@ -153,9 +154,9 @@ public partial class _20261125210554_proveedor : Migration
             {
                 table.PrimaryKey("PK_Aprovaciones", x => x.AprovacionId);
                 table.ForeignKey(
-                    name: "FK_Aprovaciones_Usuarios_UsuarioId",
+                    name: "FK_Aprovaciones_Usuario_UsuarioId",
                     column: x => x.UsuarioId,
-                    principalTable: "Usuarios",
+                    principalTable: "Usuario",
                     principalColumn: "UsuarioId",
                     onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
@@ -208,9 +209,9 @@ public partial class _20261125210554_proveedor : Migration
             {
                 table.PrimaryKey("PK_transacciones", x => x.TransaccionId);
                 table.ForeignKey(
-                    name: "FK_transacciones_Usuarios_UsuarioId",
+                    name: "FK_transacciones_Usuario_UsuarioId",
                     column: x => x.UsuarioId,
-                    principalTable: "Usuarios",
+                    principalTable: "Usuario",
                     principalColumn: "UsuarioId",
                     onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
@@ -291,7 +292,7 @@ public partial class _20261125210554_proveedor : Migration
             name: "transacciones");
 
         migrationBuilder.DropTable(
-            name: "Usuarios");
+            name: "Usuario");
 
         migrationBuilder.DropTable(
             name: "pagos");

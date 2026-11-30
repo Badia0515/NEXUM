@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CuentaPorPagar.Data.Migrations;
 
 [DbContext(typeof(ContextBD))]
-[Migration("20261125210554_proveedor")]
-partial class _20261125210554_proveedor
+[Migration("20261130035812_NEXUMdbo")]
+partial class _20261130035812_NEXUMdbo
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -66,10 +66,6 @@ partial class _20261125210554_proveedor
                     .HasColumnType("int");
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(devolucionId);
-
-                b.Property<string>("Estado")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
 
                 b.Property<int>("FacturasId")
                     .HasColumnType("int");
@@ -135,6 +131,9 @@ partial class _20261125210554_proveedor
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<DateOnly>("Fecha")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly>("FechaVencimiento")
                     .HasColumnType("date");
 
                 b.Property<int>("NumFactura")
@@ -289,6 +288,10 @@ partial class _20261125210554_proveedor
 
                 SqlServerPropertyBuilderExtensions.UseIdentityColumn(usuarioId);
 
+                b.Property<string>("Apellido")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<string>("Email")
                     .IsRequired()
                     .HasColumnType("nvarchar(max)");
@@ -307,7 +310,7 @@ partial class _20261125210554_proveedor
 
                 b.HasKey("UsuarioId");
 
-                b.ToTable("Usuarios");
+                b.ToTable("Usuario");
             });
 
         modelBuilder.Entity("CuentasPorPagar.Data.Models.Aprovaciones", b =>

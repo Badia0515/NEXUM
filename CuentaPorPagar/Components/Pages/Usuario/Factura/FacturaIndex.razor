@@ -1,4 +1,5 @@
 ﻿@page "/Facturas/Index"
+@attribute [Authorize(Roles = "Empleado,Gerente")]
 @using CuentasPorPagar.Data.Models
 @using Microsoft.AspNetCore.Components.QuickGrid
 @rendermode InteractiveServer
@@ -39,6 +40,7 @@
                         <option value="Pendiente">Pendiente</option>
                         <option value="Pagada">Pagada</option>
                         <option value="Vencida">Vencida</option>
+                        <option value="Devuelto">Devuelto</option>
                     </InputSelect>
                 </div>
 
@@ -102,6 +104,12 @@
                                     <span class="bi bi-exclamation-triangle-fill me-1"></span>@context.Estado
                                 </span>
                             }
+                            else if (context.Estado == "Devuelto")
+                            {
+                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-1">
+                                    <span class="bi bi-arrow-return-left me-1"></span>@context.Estado
+                                </span>
+                            }
                             else
                             {
                                 <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-1">
@@ -111,7 +119,7 @@
                         </TemplateColumn>
                         <TemplateColumn Title="Opciones">
                             <div class="d-flex justify-content-center gap-2">
-                                @if (context.Estado != "Pagada")
+                                @if (context.Estado != "Pagada" && context.Estado != "Devuelto")
                                 {
                                     <button type="button"
                                             class="btn btn-outline-success btn-sm bi bi-calendar-check"
@@ -122,10 +130,6 @@
                                         class="btn btn-outline-primary btn-sm bi bi-pencil"
                                         title="Editar"
                                         @onclick="(() => Editar(context.FacturasId))"></button>
-                                <button type="button"
-                                        class="btn btn-outline-danger btn-sm bi bi-trash"
-                                        title="Eliminar"
-                                        @onclick="(() => Eliminar(context.FacturasId))"></button>
                             </div>
                         </TemplateColumn>
                     </QuickGrid>
@@ -249,15 +253,5 @@
     private void ProgramarPago()
     {
         navigationManager.NavigateTo("/Pagos/Programar");
-    }
-
-    public async Task Eliminar(int id)
-    {
-        await facturasService.Eliminar(id);
-        var result = await facturasService.GetList(f => true);
-        if (result.IsSuccess && result.Value != null)
-        {
-            ListaFacturas = result.Value;
-        }
     }
 }

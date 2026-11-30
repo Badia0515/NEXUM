@@ -9,18 +9,15 @@ namespace CuentasPorPagar.Data
         {
         }
         public virtual DbSet<Proveedores> Proveedores { get; set; }
-
         public virtual DbSet<Facturas> Facturas { get; set; }
         public virtual DbSet<FacturaDetalle> FacturaDetalle { get; set; }
-
         public virtual DbSet<Pagos> pagos{ get; set; }
-
         public virtual DbSet<Devoluciones> devoluciones { get; set; }
-
         public virtual DbSet<Transacciones> transacciones { get; set; }
         public virtual DbSet<ProveedorDetalle> ProveedorDetalle { get; set; }
 
         public virtual DbSet<Aprovaciones> Aprovaciones { get; set; }
+        public virtual DbSet<Usuarios> Usuario { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

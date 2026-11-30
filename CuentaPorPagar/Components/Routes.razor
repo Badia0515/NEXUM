@@ -1,6 +1,29 @@
-﻿<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@using CuentasPorPagar.Components.Layout
+@using CuentasPorPagar.Components.Shared
+
+<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
     <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(MainLayout)">
+            <NotAuthorized>
+                @if (context.User.Identity?.IsAuthenticated != true)
+                {
+                    <Redirection />
+                }
+                else
+                {
+                    <div class="container py-5" style="max-width: 540px;">
+                        <div class="alert alert-danger shadow-sm">
+                            <h5 class="alert-heading">Acceso denegado</h5>
+                            <p class="mb-2">No tienes permisos para acceder a esta sección.</p>
+                            <a href="@(context.User.IsInRole("Gerente") ? "/Reportes/General" : "/Reporte/empleado")" class="btn btn-sm btn-outline-danger">
+                                Volver a mi panel
+                            </a>
+                        </div>
+                    </div>
+                }
+            </NotAuthorized>
+        </AuthorizeRouteView>
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>

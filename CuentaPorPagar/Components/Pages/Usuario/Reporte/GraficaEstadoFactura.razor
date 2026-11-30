@@ -1,32 +1,35 @@
 ﻿@using ApexCharts
-@if (Facturas.Count > 0)
+@if (ListaFacturas.Count > 0)
 {
-    <ApexChart TItem="Facturas"
-               Title="Facturas por Estado"
-               Options="opcionesPie">
+    <div class="w-100">
+        <ApexChart TItem="Facturas"
+                   Title="Facturas por Estado"
+                   Options="opcionesPie">
 
-        <ApexPointSeries TItem="Facturas"
-                         Items="Facturas"
-                         Name="Cantidad"
-                         SeriesType="SeriesType.Pie"
-                         XValue="@(f => f.Estado)"
-                         YAggregate="@(f => f.Count())"
-                         OrderByDescending="e => e.Y" />
-    </ApexChart>
+            <ApexPointSeries TItem="Facturas"
+                             Items="ListaFacturas"
+                             Name="Cantidad"
+                             SeriesType="SeriesType.Pie"
+                             XValue="@(f => f.Estado)"
+                             YAggregate="@(f => f.Count())"
+                             OrderByDescending="e => e.Y" />
+        </ApexChart>
+    </div>
 }
 else
 {
-    <p class="text-center text-muted my-4">Sin datos para graficar.</p>
+    <div class="text-center text-muted my-4">Sin datos para graficar.</div>
 }
 
 @code {
     [Parameter]
-    public List<Facturas> Facturas { get; set; } = new List<Facturas>();
+    public List<Facturas> ListaFacturas { get; set; } = new List<Facturas>();
 
     private ApexChartOptions<Facturas> opcionesPie = new ApexChartOptions<Facturas>();
 
     protected override void OnInitialized()
     {
+        opcionesPie.Colors = new List<string> { "#198754", "#ffc107", "#dc3545" };
         opcionesPie.PlotOptions = new PlotOptions
         {
             Pie = new PlotOptionsPie

@@ -1,0 +1,30 @@
+﻿@using ApexCharts
+@using CuentasPorPagar.Data.Models
+
+@if (Facturas == null || !Facturas.Any())
+{
+    <div class="d-flex flex-column align-items-center justify-content-center text-muted py-5">
+        <label class="bi bi-pie-chart fs-1 mb-2"></label>
+        <span>Seleccione un proveedor con facturas para ver la gráfica.</span>
+    </div>
+}
+else
+{
+    <ApexChart @key="Facturas.Count"
+               TItem="Facturas"
+               Title="Resumen de Cuenta"
+               Height="280">
+        <ApexPointSeries TItem="Facturas"
+                         Items="Facturas"
+                         SeriesType="SeriesType.Donut"
+                         Name="Monto (RD$)"
+                         XValue="@(e => string.IsNullOrWhiteSpace(e.Estado) ? "Pendiente" : e.Estado)"
+                         YAggregate="@(e => e.Sum(f => (decimal)f.Detalles.Sum(d => d.Cantidad * d.Precio)))"
+                         OrderByDescending="e => e.Y" />
+    </ApexChart>
+}
+
+@code {
+    [Parameter]
+    public List<Facturas> Facturas { get; set; } = new();
+}
