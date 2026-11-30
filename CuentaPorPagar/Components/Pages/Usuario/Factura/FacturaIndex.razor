@@ -130,10 +130,6 @@
                                         class="btn btn-outline-primary btn-sm bi bi-pencil"
                                         title="Editar"
                                         @onclick="(() => Editar(context.FacturasId))"></button>
-                                <button type="button"
-                                        class="btn btn-outline-danger btn-sm bi bi-trash"
-                                        title="Eliminar"
-                                        @onclick="(() => Eliminar(context.FacturasId))"></button>
                             </div>
                         </TemplateColumn>
                     </QuickGrid>
@@ -257,15 +253,5 @@
     private void ProgramarPago()
     {
         navigationManager.NavigateTo("/Pagos/Programar");
-    }
-
-    public async Task Eliminar(int id)
-    {
-        await facturasService.Eliminar(id);
-        var result = await facturasService.GetList(f => true);
-        if (result.IsSuccess && result.Value != null)
-        {
-            ListaFacturas = result.Value;
-        }
     }
 }

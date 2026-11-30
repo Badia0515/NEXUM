@@ -83,15 +83,71 @@
                 <div class="d-flex gap-2 mt-3">
                     <button type="button"
                             class="btn btn-success w-50 bi bi-check-lg"
-                            @onclick="() => OnAprobar.InvokeAsync(PagoSeleccionado.PagosId)">
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalAprobarPago">
                         Aprobar Pago
                     </button>
 
                     <button type="button"
                             class="btn btn-danger w-50 bi bi-x-lg"
-                            @onclick="() => OnRechazar.InvokeAsync(PagoSeleccionado.PagosId)">
+                            data-bs-toggle="modal"
+                            data-bs-target="#modalRechazarPago">
                         Rechazar Pago
                     </button>
+                </div>
+
+                @* Modal de confirmación de aprobación *@
+                <div class="modal" id="modalAprobarPago" tabindex="-1" role="dialog" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Confirmar Aprobaci&oacute;n</h5>
+                            </div>
+
+                            <div class="modal-body">
+                                <p>&iquest;Est&aacute;s seguro de que deseas aprobar este pago?</p>
+                            </div>
+
+                            <div class="modal-footer">
+                                <button type="button"
+                                        class="btn btn-success"
+                                        data-bs-dismiss="modal"
+                                        @onclick="() => OnAprobar.InvokeAsync(PagoSeleccionado.PagosId)">
+                                    Confirmar
+                                </button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    Cerrar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* Modal de confirmación de rechazo *@
+                <div class="modal" id="modalRechazarPago" tabindex="-1" role="dialog" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Confirmar Rechazo</h5>
+                            </div>
+
+                            <div class="modal-body">
+                                <p>&iquest;Est&aacute;s seguro de que deseas rechazar este pago?</p>
+                            </div>
+
+                            <div class="modal-footer">
+                                <button type="button"
+                                        class="btn btn-danger"
+                                        data-bs-dismiss="modal"
+                                        @onclick="() => OnRechazar.InvokeAsync(PagoSeleccionado.PagosId)">
+                                    Confirmar
+                                </button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                    Cerrar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             }
         }

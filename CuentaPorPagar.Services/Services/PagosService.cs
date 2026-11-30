@@ -41,7 +41,7 @@ namespace CuentasPorPagar.Services
             return Result.Success(lista);
         }
 
-        public async Task<bool> Insertar(Pagos pagos)
+        public async Task<bool> Insertar(Pagos pagos, int? usuarioId = null)
         {
             await using var context = await contextFactory.CreateDbContextAsync();
             context.pagos.Add(pagos);
@@ -53,7 +53,8 @@ namespace CuentasPorPagar.Services
                     context,
                     pagos.PagosId,
                     ObtenerAccion(TipoAccion.PagoProgramado),
-                    $"Pago programado por RD$ {pagos.Monto:N2} ({pagos.TipoPago} - Ref: {pagos.Referencia})"
+                    $"Pago programado por RD$ {pagos.Monto:N2} ({pagos.TipoPago} - Ref: {pagos.Referencia})",
+                    usuarioId
                 );
                 await context.SaveChangesAsync();
             }
@@ -68,12 +69,14 @@ namespace CuentasPorPagar.Services
             return await context.SaveChangesAsync() > 0;
         }
 
-        public async Task<Result> Guardar(Pagos pagos)
+        public async Task<Result> Guardar(Pagos pagos) => await Guardar(pagos, null);
+
+        public async Task<Result> Guardar(Pagos pagos, int? usuarioId)
         {
             bool Guardando;
             if (!await Existe(pagos.PagosId))
             {
-                Guardando = await Insertar(pagos);
+                Guardando = await Insertar(pagos, usuarioId);
             }
             else
             {
@@ -81,7 +84,7 @@ namespace CuentasPorPagar.Services
             }
             return Result.Success(Guardando);
         }
-        public async Task<bool> CambiarEstado(int pagosId, string nuevoEstado)
+        public async Task<bool> CambiarEstado(int pagosId, string nuevoEstado, int? usuarioId = null)
         {
             await using var contexto = await contextFactory.CreateDbContextAsync();
             var pago = await contexto.pagos.FindAsync(pagosId);
@@ -105,7 +108,8 @@ namespace CuentasPorPagar.Services
                     contexto,
                     pago.PagosId,
                     ObtenerAccion(TipoAccion.PagoAprobado),
-                    $"Pago aprobado por RD$ {pago.Monto:N2}"
+                    $"Pago aprobado por RD$ {pago.Monto:N2}",
+                    usuarioId
                 );
             }
             else if (nuevoEstado == "Rechazada")
@@ -114,7 +118,8 @@ namespace CuentasPorPagar.Services
                     contexto,
                     pago.PagosId,
                     ObtenerAccion(TipoAccion.PagoRechazado),
-                    $"Pago rechazado por RD$ {pago.Monto:N2}"
+                    $"Pago rechazado por RD$ {pago.Monto:N2}",
+                    usuarioId
                 );
             }
             else if (nuevoEstado == "Emitido")
@@ -123,15 +128,16 @@ namespace CuentasPorPagar.Services
                     contexto,
                     pago.PagosId,
                     ObtenerAccion(TipoAccion.PagoEmitido),
-                    $"Pago emitido por RD$ {pago.Monto:N2}"
+                    $"Pago emitido por RD$ {pago.Monto:N2}",
+                    usuarioId
                 );
             }
 
             return await contexto.SaveChangesAsync() > 0;
         }
-        private async Task AgregarTransaccion(ContextBD context, int pagoId, string accion, string detalle)
+        private async Task AgregarTransaccion(ContextBD context, int pagoId, string accion, string detalle, int? usuarioId = null)
         {
-            var usuarioId = await context.Usuario
+            int usuarioFinalId = usuarioId ?? await context.Usuario
                 .Where(u => u.Rol == "Empleado")
                 .Select(u => u.UsuarioId)
                 .FirstOrDefaultAsync();
@@ -139,7 +145,7 @@ namespace CuentasPorPagar.Services
             var transaccion = new Transacciones
             {
                 PagoId = pagoId,
-                UsuarioId = usuarioId,
+                UsuarioId = usuarioFinalId,
                 Accion = accion,
                 Fecha = DateOnly.FromDateTime(DateTime.Now),
                 Detalle = detalle

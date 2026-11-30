@@ -104,7 +104,7 @@
                                         }
                                     </td>
                                     <td>
-                                        @(item.Usuario?.Rol ?? item.Usuario?.Nombre ?? item.UsuarioId.ToString())
+                                        @(item.Usuario != null ? $"{item.Usuario.Nombre} {item.Usuario.Apellido}".Trim() : item.UsuarioId.ToString())
                                     </td>
                                     <td class="text-center">
                                         @if (item.Accion == "Pago Emitido")

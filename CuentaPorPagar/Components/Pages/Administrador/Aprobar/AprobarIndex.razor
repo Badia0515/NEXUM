@@ -1,5 +1,6 @@
 ﻿@page "/Pagos/Aprobar"
 @attribute [Authorize(Roles = "Gerente")]
+@using System.Security.Claims
 @using Microsoft.AspNetCore.Components.QuickGrid
 @rendermode InteractiveServer
 @inject ProveedoresService proveedoresService
@@ -144,6 +145,9 @@
 </div>
 
 @code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthStateTask { get; set; }
+
     public List<Proveedores> proveedores { get; set; } = new List<Proveedores>();
     public List<Pagos> pagos { get; set; } = new List<Pagos>();
     public Pagos? pagoSeleccionado { get; set; }
@@ -217,9 +221,17 @@
         pagoSeleccionado = item;
     }
 
+    private async Task<int?> ObtenerUsuarioIdActual()
+    {
+        if (AuthStateTask == null) return null;
+        var authState = await AuthStateTask;
+        return int.TryParse(authState.User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out var uid) ? uid : null;
+    }
+
     public async Task AprobarPago(int pagosId)
     {
-        var result = await pagosService.CambiarEstado(pagosId, "Aprobada");
+        var usuarioId = await ObtenerUsuarioIdActual();
+        var result = await pagosService.CambiarEstado(pagosId, "Aprobada", usuarioId);
         if (result)
         {
             await Filtro();
@@ -228,7 +240,8 @@
 
     public async Task RechazarPago(int pagosId)
     {
-        var result = await pagosService.CambiarEstado(pagosId, "Rechazada");
+        var usuarioId = await ObtenerUsuarioIdActual();
+        var result = await pagosService.CambiarEstado(pagosId, "Rechazada", usuarioId);
         if (result)
         {
             await Filtro();

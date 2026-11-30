@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace CuentaPorPagar.Data.Migrations;
 
 [DbContext(typeof(ContextBD))]
-[Migration("20261129030611_Logi")]
-partial class _20261129030611_Logi
+[Migration("20261130035812_NEXUMdbo")]
+partial class _20261130035812_NEXUMdbo
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)

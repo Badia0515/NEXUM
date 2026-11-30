@@ -89,8 +89,7 @@
 
                     <div class="card-body">
                         @* Componente Picker de Detalles *@
-                        <PickerProveedor Proveedores="ListaProveedores"
-                                         OnDetalleAgregado="HandleDetalleAgregado" />
+                        <PickerProveedor OnDetalleAgregado="HandleDetalleAgregado" />
 
                         @* Tabla de detalles y Total a la derecha *@
                         <div class="row g-3">
@@ -100,7 +99,6 @@
                                         <thead class="table-success">
                                             <tr>
                                                 <th>#</th>
-                                                <th>Proveedor</th>
                                                 <th>Descripcion</th>
                                                 <th class="text-center">Cantidad</th>
                                                 <th class="text-end">Precio</th>
@@ -112,7 +110,7 @@
                                             @if (Factura.Detalles.Count == 0)
                                             {
                                                 <tr>
-                                                    <td colspan="7" class="text-center text-muted py-4">
+                                                    <td colspan="6" class="text-center text-muted py-4">
                                                         No hay detalles agregados a la factura.
                                                     </td>
                                                 </tr>
@@ -124,7 +122,6 @@
                                                 {
                                                     <tr>
                                                         <td>@contador</td>
-                                                        <td>@ObtenerNombreProveedor(item.ProveedorId)</td>
                                                         <td>@item.Descripcion</td>
                                                         <td class="text-center">@item.Cantidad</td>
                                                         <td class="text-end">RD$ @item.Precio.ToString("N2")</td>
@@ -216,6 +213,7 @@
     private void HandleDetalleAgregado(FacturaDetalle nuevoDetalle)
     {
         Error = string.Empty;
+        nuevoDetalle.ProveedorId = Factura.ProveedorId;
         Factura.Detalles.Add(nuevoDetalle);
     }
 
@@ -224,17 +222,16 @@
         Factura.Detalles.Remove(Eliminar);
     }
 
-    private string ObtenerNombreProveedor(int proveedorId)
-    {
-        var prov = ListaProveedores.FirstOrDefault(p => p.ProveedorId == proveedorId);
-        return prov != null ? prov.Nombre : "--";
-    }
-
     private async Task Guardar()
     {
         if (Factura.Detalles == null || !Factura.Detalles.Any())
         {
             return;
+        }
+
+        foreach (var item in Factura.Detalles)
+        {
+            item.ProveedorId = Factura.ProveedorId;
         }
 
         var resultado = await facturasService.Guardar(Factura);

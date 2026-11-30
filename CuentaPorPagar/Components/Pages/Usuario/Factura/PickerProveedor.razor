@@ -1,18 +1,5 @@
 ﻿<div class="row g-3 align-items-end mb-4">
-    <div class="col-md-3">
-        <label class="form-label">
-            <strong>Proveedor <span class="text-danger">*</span></strong>
-        </label>
-        <InputSelect class="form-select" @bind-Value="DetalleActual.ProveedorId">
-            <option value="0">Seleccionar Proveedor</option>
-            @foreach (var prov in Proveedores)
-            {
-                <option value="@prov.ProveedorId">@prov.Nombre</option>
-            }
-        </InputSelect>
-    </div>
-
-    <div class="col-md-4">
+    <div class="col-md-7">
         <label class="form-label">
             <strong>Descripcion <span class="text-danger">*</span></strong>
         </label>
@@ -57,9 +44,6 @@
 
 @code {
     [Parameter]
-    public List<Proveedores> Proveedores { get; set; } = new();
-
-    [Parameter]
     public EventCallback<FacturaDetalle> OnDetalleAgregado { get; set; }
 
     public FacturaDetalle DetalleActual { get; set; } = new FacturaDetalle { Cantidad = 1 };
@@ -68,12 +52,6 @@
     private async Task Agregar()
     {
         ErrorPicker = string.Empty;
-
-        if (DetalleActual.ProveedorId == 0)
-        {
-            ErrorPicker = "Debe seleccionar un proveedor para el detalle.";
-            return;
-        }
 
         if (string.IsNullOrWhiteSpace(DetalleActual.Descripcion))
         {
@@ -89,7 +67,6 @@
 
         var nuevoDetalle = new FacturaDetalle
         {
-            ProveedorId = DetalleActual.ProveedorId,
             Descripcion = DetalleActual.Descripcion,
             Cantidad = DetalleActual.Cantidad,
             Precio = DetalleActual.Precio
