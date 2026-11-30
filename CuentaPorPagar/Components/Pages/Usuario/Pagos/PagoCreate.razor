@@ -1,10 +1,14 @@
 ﻿@page "/Pagos/Programar"
 @attribute [Authorize(Roles = "Empleado,Gerente")]
 @using System.Security.Claims
+@using CuentasPorPagar.Data.Contracts
 @using CuentasPorPagar.Data.Models
+@using CuentasPorPagar.Hubs
+@using Microsoft.AspNetCore.SignalR
 @inject PagosService pagosService
 @inject FacturaServices facturasService
 @inject NavigationManager navigationManager
+@inject IHubContext<NotificacionHub> hubContext
 @rendermode InteractiveServer
 
 <PageTitle>Programar Pago</PageTitle>
@@ -361,6 +365,19 @@
         var result = await pagosService.Guardar(pago, usuarioId);
         if (result.IsSuccess)
         {
+            var notificacion = new PagoNotificacion(
+                PagoId: pago.PagosId,
+                FacturaId: pago.FacturaId,
+                NumFactura: FacturaSeleccionada.NumFactura,
+                EstadoPago: pago.Estado,
+                EstadoFactura: FacturaSeleccionada.Estado ?? "Pendiente",
+                Monto: pago.Monto,
+                Mensaje: $"Se programó el pago PP-{pago.PagosId:D4} (Factura #{FacturaSeleccionada.NumFactura}) por RD$ {pago.Monto:N2}.",
+                DestinatarioRol: "Gerente",
+                EnviadoEn: DateTimeOffset.UtcNow);
+
+            NotificacionHub.GuardarPendiente(notificacion);
+            await hubContext.Clients.Group("Gerente").SendAsync("RecibirNotificacion", notificacion);
             navigationManager.NavigateTo("/Pagos/Index");
         }
     }

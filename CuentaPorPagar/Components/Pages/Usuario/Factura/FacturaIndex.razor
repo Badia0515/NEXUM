@@ -6,6 +6,8 @@
 @inject FacturaServices facturasService
 @inject ProveedoresService proveedoresService
 @inject NavigationManager navigationManager
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 <PageTitle>Facturas</PageTitle>
 
@@ -154,6 +156,40 @@
     public DateOnly? FechaDesde { get; set; }
     public DateOnly? FechaHasta { get; set; }
     public string ValorFiltro { get; set; } = string.Empty;
+    private DotNetObjectReference<FacturaIndex>? referenciaPagina;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            referenciaPagina = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("notificacionesSignalR.registrar", referenciaPagina);
+        }
+    }
+
+    [JSInvokable]
+    public async Task SincronizarEstadoAsync()
+    {
+        await InvokeAsync(async () =>
+        {
+            await Filtro();
+            StateHasChanged();
+        });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (referenciaPagina != null)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("notificacionesSignalR.desregistrar");
+            }
+            catch (JSDisconnectedException) { }
+            catch (InvalidOperationException) { }
+            referenciaPagina.Dispose();
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {

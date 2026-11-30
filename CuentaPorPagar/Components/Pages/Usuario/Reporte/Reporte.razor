@@ -3,6 +3,8 @@
 @rendermode InteractiveServer
 @inject FacturaServices facturasService
 @inject PagosService pagosService
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 <PageTitle>Reporte General</PageTitle>
 
@@ -190,8 +192,47 @@
     public int CantVencidas { get; set; }
 
     public bool Cargado { get; set; }
+    private DotNetObjectReference<Reporte>? referenciaPagina;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            referenciaPagina = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("notificacionesSignalR.registrar", referenciaPagina);
+        }
+    }
+
+    [JSInvokable]
+    public async Task SincronizarEstadoAsync()
+    {
+        await InvokeAsync(async () =>
+        {
+            await CargarDatosAsync();
+            StateHasChanged();
+        });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (referenciaPagina != null)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("notificacionesSignalR.desregistrar");
+            }
+            catch (JSDisconnectedException) { }
+            catch (InvalidOperationException) { }
+            referenciaPagina.Dispose();
+        }
+    }
 
     protected override async Task OnInitializedAsync()
+    {
+        await CargarDatosAsync();
+    }
+
+    private async Task CargarDatosAsync()
     {
         var resFacturas = await facturasService.GetList(f => true);
         if (resFacturas.IsSuccess && resFacturas.Value != null)

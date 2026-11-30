@@ -3,6 +3,8 @@
 @rendermode InteractiveServer
 @inject FacturaServices facturasService
 @inject PagosService pagosService
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 
 <PageTitle>Reporte General</PageTitle>
 
@@ -142,6 +144,40 @@
     public double TotalPagado { get; set; }
     public double TotalPendiente { get; set; }
     public double TotalVencido { get; set; }
+    private DotNetObjectReference<ReporteIndex>? referenciaPagina;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            referenciaPagina = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("notificacionesSignalR.registrar", referenciaPagina);
+        }
+    }
+
+    [JSInvokable]
+    public async Task SincronizarEstadoAsync()
+    {
+        await InvokeAsync(async () =>
+        {
+            await Filtro();
+            StateHasChanged();
+        });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (referenciaPagina != null)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("notificacionesSignalR.desregistrar");
+            }
+            catch (JSDisconnectedException) { }
+            catch (InvalidOperationException) { }
+            referenciaPagina.Dispose();
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
