@@ -45,13 +45,14 @@ public class TestContextFactory : IDbContextFactory<ContextBD>
 
         if (!contexto.Facturas.Any())
         {
+            var fechaBase = new DateOnly(2026, 11, 29);
             contexto.Facturas.Add(new Facturas
             {
                 FacturasId = 1,
                 NumFactura = 1001,
                 ProveedorId = 1,
-                Fecha = DateOnly.FromDateTime(DateTime.Today),
-                FechaVencimiento = DateOnly.FromDateTime(DateTime.Today.AddDays(30)),
+                Fecha = fechaBase,
+                FechaVencimiento = fechaBase.AddDays(30),
                 Estado = "Pendiente"
             });
         }

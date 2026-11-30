@@ -1,6 +1,5 @@
 using CuentasPorPagar.Data.Models;
 using CuentasPorPagar.Services;
-using Microsoft.AspNetCore.Identity;
 
 namespace CuentasPorPagar.Test;
 
@@ -20,6 +19,7 @@ public class UsuarioServicesTests
     [Fact]
     public async Task Insertar_NuevoUsuario_RetornaTrue()
     {
+        // Arrange
         var usuario = new Usuarios
         {
             UsuarioId = 0,
@@ -30,14 +30,17 @@ public class UsuarioServicesTests
             Rol = "Empleado"
         };
 
+        // Act
         var resultado = await _service.Insertar(usuario);
 
+        // Assert
         Assert.True(resultado);
     }
 
     [Fact]
     public async Task Insertar_EmailDuplicado_RetornaFalse()
     {
+        // Arrange
         var usuario1 = new Usuarios
         {
             UsuarioId = 0,
@@ -47,7 +50,6 @@ public class UsuarioServicesTests
             Password = "clave123",
             Rol = "Empleado"
         };
-
         var usuario2 = new Usuarios
         {
             UsuarioId = 0,
@@ -57,16 +59,19 @@ public class UsuarioServicesTests
             Password = "otraClave",
             Rol = "Gerente"
         };
-
         await _service.Insertar(usuario1);
+
+        // Act
         var resultado = await _service.Insertar(usuario2);
 
+        // Assert
         Assert.False(resultado);
     }
 
     [Fact]
     public async Task Insertar_HashearPassword_NoGuardaTextoPlano()
     {
+        // Arrange
         var usuario = new Usuarios
         {
             UsuarioId = 0,
@@ -77,12 +82,14 @@ public class UsuarioServicesTests
             Rol = "Empleado"
         };
 
+        // Act
         await _service.Insertar(usuario);
 
-        var ctx = _factory.CreateDbContext();
+        // Assert
+        await using var ctx = _factory.CreateDbContext();
         var guardado = await ctx.Usuario.FindAsync(usuario.UsuarioId);
         Assert.NotNull(guardado);
-        Assert.NotEqual("claveSecreta", guardado.Password);
+        Assert.NotEqual("claveSecreta", guardado!.Password);
     }
 
     // ─── Existe ─────────────────────────────────────────────────────────────────
@@ -90,15 +97,26 @@ public class UsuarioServicesTests
     [Fact]
     public async Task Existe_UsuarioExistente_RetornaTrue()
     {
+        // Arrange
         await _factory.SeedBaseAsync();
+
+        // Act
         var existe = await _service.Existe(1);
+
+        // Assert
         Assert.True(existe);
     }
 
     [Fact]
     public async Task Existe_UsuarioInexistente_RetornaFalse()
     {
-        var existe = await _service.Existe(9999);
+        // Arrange
+        int usuarioInexistenteId = 9999;
+
+        // Act
+        var existe = await _service.Existe(usuarioInexistenteId);
+
+        // Assert
         Assert.False(existe);
     }
 
@@ -107,9 +125,13 @@ public class UsuarioServicesTests
     [Fact]
     public async Task Buscar_UsuarioExistente_RetornaUsuario()
     {
+        // Arrange
         await _factory.SeedBaseAsync();
+
+        // Act
         var result = await _service.Buscar(1);
 
+        // Assert
         Assert.NotNull(result.Value);
         Assert.Equal(1, result.Value!.UsuarioId);
     }
@@ -117,7 +139,13 @@ public class UsuarioServicesTests
     [Fact]
     public async Task Buscar_UsuarioInexistente_RetornaNull()
     {
-        var result = await _service.Buscar(9999);
+        // Arrange
+        int usuarioInexistenteId = 9999;
+
+        // Act
+        var result = await _service.Buscar(usuarioInexistenteId);
+
+        // Assert
         Assert.Null(result.Value);
     }
 
@@ -126,9 +154,13 @@ public class UsuarioServicesTests
     [Fact]
     public async Task GetList_TodosLosUsuarios_RetornaLista()
     {
+        // Arrange
         await _factory.SeedBaseAsync();
+
+        // Act
         var result = await _service.GetList(u => true);
 
+        // Assert
         Assert.True(result.IsSuccess);
         Assert.NotEmpty(result.Value!);
     }
@@ -136,9 +168,13 @@ public class UsuarioServicesTests
     [Fact]
     public async Task GetList_FiltradoPorRol_RetornaCorrectamente()
     {
+        // Arrange
         await _factory.SeedBaseAsync();
+
+        // Act
         var result = await _service.GetList(u => u.Rol == "Empleado");
 
+        // Assert
         Assert.True(result.IsSuccess);
         Assert.All(result.Value!, u => Assert.Equal("Empleado", u.Rol));
     }
@@ -146,9 +182,9 @@ public class UsuarioServicesTests
     // ─── ValidarCredenciales ────────────────────────────────────────────────────
 
     [Fact]
-    public async Task ValidarCredenciales_CorrectaContraseña_RetornaUsuario()
+    public async Task ValidarCredenciales_ContrasenaCorrecta_RetornaUsuario()
     {
-        // Insertar con password plano (Insertar lo hashea internamente)
+        // Arrange
         var usuario = new Usuarios
         {
             Nombre = "Carlos",
@@ -159,15 +195,18 @@ public class UsuarioServicesTests
         };
         await _service.Insertar(usuario);
 
+        // Act
         var encontrado = await _service.ValidarCredencialesAsync("carlos@test.com", "mi_clave_segura");
 
+        // Assert
         Assert.NotNull(encontrado);
         Assert.Equal("carlos@test.com", encontrado!.Email.ToLower());
     }
 
     [Fact]
-    public async Task ValidarCredenciales_ContraseñaIncorrecta_RetornaNull()
+    public async Task ValidarCredenciales_ContrasenaIncorrecta_RetornaNull()
     {
+        // Arrange
         var usuario = new Usuarios
         {
             Nombre = "Luis",
@@ -178,33 +217,54 @@ public class UsuarioServicesTests
         };
         await _service.Insertar(usuario);
 
+        // Act
         var encontrado = await _service.ValidarCredencialesAsync("luis@test.com", "clave_incorrecta");
 
+        // Assert
         Assert.Null(encontrado);
     }
 
     [Fact]
     public async Task ValidarCredenciales_EmailInexistente_RetornaNull()
     {
-        var encontrado = await _service.ValidarCredencialesAsync("noexiste@test.com", "cualquier");
+        // Arrange
+        string emailInexistente = "noexiste@test.com";
+
+        // Act
+        var encontrado = await _service.ValidarCredencialesAsync(emailInexistente, "cualquier");
+
+        // Assert
         Assert.Null(encontrado);
     }
 
     // ─── CambiarRol ─────────────────────────────────────────────────────────────
 
-    [Fact]
-    public async Task CambiarRol_RolInvalido_RetornaFalse()
+    [Theory]
+    [InlineData("Superadmin")]
+    [InlineData("Administrador")]
+    [InlineData("")]
+    public async Task CambiarRol_RolInvalido_RetornaFalse(string rolInvalido)
     {
-        // Este test no necesita DB porque la validación del rol es lo primero
-        var resultado = await _service.CambiarRolAsync(1, "Superadmin");
+        // Arrange
+        int usuarioId = 1;
+
+        // Act
+        var resultado = await _service.CambiarRolAsync(usuarioId, rolInvalido);
+
+        // Assert
         Assert.False(resultado);
     }
 
     [Fact(Skip = "ExecuteUpdateAsync no es compatible con InMemory provider")]
     public async Task CambiarRol_RolValido_RetornaTrue()
     {
+        // Arrange
         await _factory.SeedBaseAsync();
+
+        // Act
         var resultado = await _service.CambiarRolAsync(1, "Gerente");
+
+        // Assert
         Assert.True(resultado);
     }
 
@@ -213,8 +273,13 @@ public class UsuarioServicesTests
     [Fact(Skip = "ExecuteDeleteAsync no es compatible con InMemory provider")]
     public async Task Eliminar_UsuarioExistente_EliminaCorrectamente()
     {
+        // Arrange
         await _factory.SeedBaseAsync();
+
+        // Act
         var result = await _service.Eliminar(1);
+
+        // Assert
         Assert.True(result.IsSuccess);
     }
 
@@ -223,6 +288,7 @@ public class UsuarioServicesTests
     [Fact]
     public async Task Guardar_NuevoUsuario_InsertaCorrectamente()
     {
+        // Arrange
         var usuario = new Usuarios
         {
             UsuarioId = 0,
@@ -233,15 +299,18 @@ public class UsuarioServicesTests
             Rol = "Empleado"
         };
 
+        // Act
         var result = await _service.Guardar(usuario);
+
+        // Assert
         Assert.True(result.IsSuccess);
     }
 
     [Fact]
     public async Task Guardar_UsuarioExistente_ModificaCorrectamente()
     {
+        // Arrange
         await _factory.SeedBaseAsync();
-
         var usuario = new Usuarios
         {
             UsuarioId = 1,
@@ -252,10 +321,12 @@ public class UsuarioServicesTests
             Rol = "Gerente"
         };
 
+        // Act
         var result = await _service.Guardar(usuario);
-        Assert.True(result.IsSuccess);
 
-        var ctx = _factory.CreateDbContext();
+        // Assert
+        Assert.True(result.IsSuccess);
+        await using var ctx = _factory.CreateDbContext();
         var modificado = await ctx.Usuario.FindAsync(1);
         Assert.Equal("AdminModificado", modificado!.Nombre);
     }
