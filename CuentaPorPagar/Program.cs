@@ -4,6 +4,7 @@ using CuentaPorPagar.Data;
 using CuentasPorPagar.Components;
 using CuentasPorPagar.Data;
 using CuentasPorPagar.Endpoints;
+using CuentasPorPagar.Hubs;
 using CuentasPorPagar.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -57,6 +58,7 @@ builder.Services.AddScoped<ProveedoresService>();
 builder.Services.AddScoped<TransaccionServices>();
 builder.Services.AddScoped<UsuarioServices>();
 builder.Services.AddApexCharts();
+builder.Services.AddSignalR();
 
 var app = builder.Build();
 
@@ -79,6 +81,7 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapEndpointsAutenthication();
+app.MapHub<NotificacionHub>("/notificacionHub");
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

@@ -1,10 +1,16 @@
 ﻿@page "/Pagos/Aprobar"
 @attribute [Authorize(Roles = "Gerente")]
 @using System.Security.Claims
+@using CuentasPorPagar.Data.Contracts
+@using CuentasPorPagar.Hubs
 @using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.AspNetCore.SignalR
 @rendermode InteractiveServer
 @inject ProveedoresService proveedoresService
 @inject PagosService pagosService
+@inject IHubContext<NotificacionHub> hubContext
+@inject IJSRuntime JS
+@implements IAsyncDisposable
 <PageTitle>Aprobar Pagos</PageTitle>
 <div class="container mt-4">
     <div class="card shadow-lg">
@@ -157,6 +163,40 @@
     public DateOnly? FechaHasta { get; set; }
     public string FiltroEstado { get; set; } = "Por Aprobar";
     public int cantidadPorAprobar { get; set; }
+    private DotNetObjectReference<AprobarIndex>? referenciaPagina;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            referenciaPagina = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("notificacionesSignalR.registrar", referenciaPagina);
+        }
+    }
+
+    [JSInvokable]
+    public async Task SincronizarEstadoAsync()
+    {
+        await InvokeAsync(async () =>
+        {
+            await Filtro();
+            StateHasChanged();
+        });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (referenciaPagina != null)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("notificacionesSignalR.desregistrar");
+            }
+            catch (JSDisconnectedException) { }
+            catch (InvalidOperationException) { }
+            referenciaPagina.Dispose();
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -230,20 +270,56 @@
 
     public async Task AprobarPago(int pagosId)
     {
+        var pagoActual = pagos.FirstOrDefault(p => p.PagosId == pagosId);
         var usuarioId = await ObtenerUsuarioIdActual();
         var result = await pagosService.CambiarEstado(pagosId, "Aprobada", usuarioId);
         if (result)
         {
+            if (pagoActual != null)
+            {
+                var notificacion = new PagoNotificacion(
+                    PagoId: pagoActual.PagosId,
+                    FacturaId: pagoActual.FacturaId,
+                    NumFactura: pagoActual.Factura?.NumFactura ?? 0,
+                    EstadoPago: "Aprobada",
+                    EstadoFactura: "Pagada",
+                    Monto: pagoActual.Monto,
+                    Mensaje: $"El pago PP-{pagoActual.PagosId:D4} (Factura #{pagoActual.Factura?.NumFactura ?? 0}) por RD$ {pagoActual.Monto:N2} fue APROBADO.",
+                    DestinatarioRol: "Empleado",
+                    EnviadoEn: DateTimeOffset.UtcNow);
+
+                NotificacionHub.GuardarPendiente(notificacion);
+                await hubContext.Clients.Group("Empleado").SendAsync("RecibirNotificacion", notificacion);
+            }
+
             await Filtro();
         }
     }
 
     public async Task RechazarPago(int pagosId)
     {
+        var pagoActual = pagos.FirstOrDefault(p => p.PagosId == pagosId);
         var usuarioId = await ObtenerUsuarioIdActual();
         var result = await pagosService.CambiarEstado(pagosId, "Rechazada", usuarioId);
         if (result)
         {
+            if (pagoActual != null)
+            {
+                var notificacion = new PagoNotificacion(
+                    PagoId: pagoActual.PagosId,
+                    FacturaId: pagoActual.FacturaId,
+                    NumFactura: pagoActual.Factura?.NumFactura ?? 0,
+                    EstadoPago: "Rechazada",
+                    EstadoFactura: pagoActual.Factura?.Estado ?? "Pendiente",
+                    Monto: pagoActual.Monto,
+                    Mensaje: $"El pago PP-{pagoActual.PagosId:D4} (Factura #{pagoActual.Factura?.NumFactura ?? 0}) por RD$ {pagoActual.Monto:N2} fue RECHAZADO.",
+                    DestinatarioRol: "Empleado",
+                    EnviadoEn: DateTimeOffset.UtcNow);
+
+                NotificacionHub.GuardarPendiente(notificacion);
+                await hubContext.Clients.Group("Empleado").SendAsync("RecibirNotificacion", notificacion);
+            }
+
             await Filtro();
         }
     }
