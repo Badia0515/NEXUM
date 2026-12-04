@@ -286,7 +286,8 @@
                     Monto: pagoActual.Monto,
                     Mensaje: $"El pago PP-{pagoActual.PagosId:D4} (Factura #{pagoActual.Factura?.NumFactura ?? 0}) por RD$ {pagoActual.Monto:N2} fue APROBADO.",
                     DestinatarioRol: "Empleado",
-                    EnviadoEn: DateTimeOffset.UtcNow);
+                    EnviadoEn: DateTimeOffset.UtcNow,
+                    UrlDestino: "/Pagos/Index");
 
                 NotificacionHub.GuardarPendiente(notificacion);
                 await hubContext.Clients.Group("Empleado").SendAsync("RecibirNotificacion", notificacion);
@@ -314,7 +315,8 @@
                     Monto: pagoActual.Monto,
                     Mensaje: $"El pago PP-{pagoActual.PagosId:D4} (Factura #{pagoActual.Factura?.NumFactura ?? 0}) por RD$ {pagoActual.Monto:N2} fue RECHAZADO.",
                     DestinatarioRol: "Empleado",
-                    EnviadoEn: DateTimeOffset.UtcNow);
+                    EnviadoEn: DateTimeOffset.UtcNow,
+                    UrlDestino: "/Pagos/Index");
 
                 NotificacionHub.GuardarPendiente(notificacion);
                 await hubContext.Clients.Group("Empleado").SendAsync("RecibirNotificacion", notificacion);

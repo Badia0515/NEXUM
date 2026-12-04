@@ -374,7 +374,8 @@
                 Monto: pago.Monto,
                 Mensaje: $"Se programó el pago PP-{pago.PagosId:D4} (Factura #{FacturaSeleccionada.NumFactura}) por RD$ {pago.Monto:N2}.",
                 DestinatarioRol: "Gerente",
-                EnviadoEn: DateTimeOffset.UtcNow);
+                EnviadoEn: DateTimeOffset.UtcNow,
+                UrlDestino: "/Pagos/Aprobar");
 
             NotificacionHub.GuardarPendiente(notificacion);
             await hubContext.Clients.Group("Gerente").SendAsync("RecibirNotificacion", notificacion);

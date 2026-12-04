@@ -9,4 +9,5 @@ public sealed record PagoNotificacion(
     double Monto,
     string Mensaje,
     string DestinatarioRol,
-    DateTimeOffset EnviadoEn);
+    DateTimeOffset EnviadoEn,
+    string UrlDestino = "");
