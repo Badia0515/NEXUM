@@ -2,7 +2,7 @@ html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 .FondoLogin {
-    background-image: url('/FondoLogin.png');
+    background-image: url('/FondoLogin-nexus.jpg');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -216,3 +216,51 @@ td .badge {
 .card-header.bg-white {
     border-bottom-color: #e2e8f0;
 }
+
+.login-wrapper {
+    max-width: 430px;
+    width: 100%;
+}
+
+.login-card {
+    border-radius: 1.25rem;
+    border: 0;
+    box-shadow: 0 18px 45px rgba(0, 75, 88, 0.14);
+}
+
+.login-icon-badge {
+    width: 56px;
+    height: 56px;
+    border-radius: 0.9rem;
+    background: linear-gradient(135deg, #00bcd4 0%, #007685 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 18px rgba(0, 137, 153, 0.25);
+}
+
+.login-input-group .input-group-text,
+.login-input-group .form-control,
+.login-input-group .btn {
+    background-color: #f8fafc;
+    border-color: #dbe4ea;
+}
+
+.login-input-group .form-control:focus {
+    background-color: #ffffff;
+    box-shadow: none;
+    border-color: #008999;
+}
+
+.login-btn-entrar {
+    background: linear-gradient(90deg, #007685 0%, #00bcd4 100%);
+    border: none;
+    color: #ffffff;
+    border-radius: 0.65rem;
+    font-weight: 600;
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+}
+
+    .login-btn-entrar:hover, .login-btn-entrar:active {
+        background: linear-gradient(90deg, #006370 0%, #009fb3 100%);
+        color: #ffffff;
+    }

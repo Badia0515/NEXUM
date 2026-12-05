@@ -1,15 +1,8 @@
 ﻿<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <AuthorizeView>
-            <Authorized Context="auth">
-                <a class="navbar-brand" href="@(auth.User.IsInRole("Gerente") ? "/Reportes/General" : "/Reporte/empleado")">
-                    @(auth.User.IsInRole("Gerente") ? "Administrador" : "Empleado")
-                </a>
-            </Authorized>
-            <NotAuthorized>
-                <a class="navbar-brand" href="/login">Cuentas por Pagar</a>
-            </NotAuthorized>
-        </AuthorizeView>
+        <span class="navbar-brand d-flex align-items-center py-1">
+            <img src="/nexus-logo.png" alt="NEXUS - Sistema de Gestión de Cuentas por Pagar" class="nexus-nav-logo" />
+        </span>
     </div>
 </div>
 
@@ -51,14 +44,24 @@
             </Authorized>
         </AuthorizeView>
 
-        <AuthorizeView Roles="Empleado,Gerente">
+        <AuthorizeView Roles="Empleado">
             <Authorized>
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="/Reporte/empleado" Match="NavLinkMatch.All">
                         <span class="bi bi-file-earmark-bar-graph" aria-hidden="true"></span> Reporte Empleado
                     </NavLink>
                 </div>
+            </Authorized>
+        </AuthorizeView>
 
+        <AuthorizeView Roles="Gerente">
+            <Authorized>
+                <hr class="border-secondary opacity-50 my-2 mx-3" />
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="Empleado,Gerente">
+            <Authorized>
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="/Proveedor/Index">
                         <span class="bi bi-truck" aria-hidden="true"></span> Proveedores
