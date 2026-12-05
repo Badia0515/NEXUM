@@ -32,20 +32,10 @@ namespace CuentasPorPagar.Services
             await using var context = await contextFactory.CreateDbContextAsync();
 
             var devolucion = await context.devoluciones
-                .Include(d => d.Factura)
                 .FirstOrDefaultAsync(d => d.DevolucionId == id);
             if (devolucion == null)
             {
                 return Result.Failure(new Error("Devolucion.NoEncontrada", "La devolucion no fue encontrada."));
-            }
-            int proveedorId = devolucion.Factura?.ProveedorId ?? 0;
-            if (proveedorId > 0)
-            {
-                await AfectarBalance(proveedorId, devolucion.Monto, Operacion.Suma);
-            }
-            if (devolucion.Factura != null)
-            {
-                devolucion.Factura.Estado = "Pagada";
             }
 
             context.devoluciones.Remove(devolucion);

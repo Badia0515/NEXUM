@@ -80,7 +80,14 @@
                     <PropertyColumn Property="d => d.Motivo" Title="Motivo"></PropertyColumn>
                     <TemplateColumn Title="Opciones">
                         <button type="button" class="btn btn-outline-primary btn-sm bi bi-pencil" @onclick="(() => Editar(context.DevolucionId))"></button>
-                        <button type="button" class="btn btn-outline-danger btn-sm bi bi-trash" @onclick="(() => Eliminar(context.DevolucionId))"></button>
+                        <AuthorizeView Roles="Gerente" Context="auth">
+                            <button type="button"
+                                    class="btn btn-outline-danger btn-sm bi bi-trash"
+                                    title="Eliminar"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalEliminarDevolucion"
+                                    @onclick="(() => SolicitarEliminar(context.DevolucionId, context.Factura != null ? context.Factura.NumFactura : 0))"></button>
+                        </AuthorizeView>
                     </TemplateColumn>
                 </QuickGrid>
             </div>
@@ -95,15 +102,56 @@
     </div>
 </div>
 
+@* Modal de confirmación de eliminación *@
+<div class="modal" id="modalEliminarDevolucion" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminaci&oacute;n</h5>
+            </div>
+
+            <div class="modal-body">
+                <p>&iquest;Est&aacute;s seguro de que deseas eliminar la devoluci&oacute;n <strong>#@DevolucionIdAEliminar</strong> (Factura <strong>#@NumFacturaAEliminar</strong>)?</p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-danger"
+                        data-bs-dismiss="modal"
+                        @onclick="ConfirmarEliminar">
+                    Confirmar
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @code {
     public List<Devoluciones> ListaDevoluciones { get; set; } = new List<Devoluciones>();
     public string Filtrar { get; set; } = "Factura";
     public string FiltrarValor { get; set; } = string.Empty;
     public DateOnly? FechaDesde { get; set; }
+    public string Error { get; set; } = string.Empty;
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthStateTask { get; set; }
+
+    private bool EsGerente { get; set; }
+    private int? DevolucionIdAEliminar { get; set; }
+    private int NumFacturaAEliminar { get; set; }
+
     public DateOnly? FechaHasta { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
+        if (AuthStateTask != null)
+        {
+            var authState = await AuthStateTask;
+            EsGerente = authState.User.IsInRole("Gerente");
+        }
+
         var result = await devolucionesService.GetList(d => true);
         if (result.IsSuccess && result.Value != null)
         {
@@ -185,8 +233,37 @@
         navigationManager.NavigateTo($"/Devoluciones/Edit/{id}");
     }
 
+    private void SolicitarEliminar(int id, int numFactura)
+    {
+        if (!EsGerente)
+        {
+            return;
+        }
+
+        DevolucionIdAEliminar = id;
+        NumFacturaAEliminar = numFactura;
+    }
+
+    private async Task ConfirmarEliminar()
+    {
+        if (!EsGerente || !DevolucionIdAEliminar.HasValue)
+        {
+            return;
+        }
+
+        var id = DevolucionIdAEliminar.Value;
+        DevolucionIdAEliminar = null;
+        NumFacturaAEliminar = 0;
+        await Eliminar(id);
+    }
+
     public async Task Eliminar(int id)
     {
+        if (!EsGerente)
+        {
+            return;
+        }
+
         await devolucionesService.Eliminar(id);
         var result = await devolucionesService.GetList(d => true);
         if (result.IsSuccess && result.Value != null)

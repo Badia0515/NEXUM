@@ -110,7 +110,11 @@ public class FacturaServices(IDbContextFactory<ContextBD> contextFactory) : ISer
         if (factura == null)
             return Result.Failure(new Error("Factura.NoEncontrada", "La factura no fue encontrada."));
 
-        await AfectarProveedor(factura.Detalles.ToArray(), Operacion.Resta);
+        bool tienePagos = await contexto.pagos.AnyAsync(p => p.FacturaId == id);
+        bool tieneDevoluciones = await contexto.devoluciones.AnyAsync(d => d.FacturasId == id);
+        if (tienePagos || tieneDevoluciones)
+            return Result.Failure(new Error("Factura.ConRegistros", "No se puede eliminar la factura porque tiene pagos o devoluciones asociadas."));
+
         contexto.FacturaDetalle.RemoveRange(factura.Detalles);
         contexto.Facturas.Remove(factura);
         var cant = await contexto.SaveChangesAsync();

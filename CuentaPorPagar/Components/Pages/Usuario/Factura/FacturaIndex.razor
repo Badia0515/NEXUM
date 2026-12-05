@@ -132,17 +132,57 @@
                                         class="btn btn-outline-primary btn-sm bi bi-pencil"
                                         title="Editar"
                                         @onclick="(() => Editar(context.FacturasId))"></button>
+                                <AuthorizeView Roles="Gerente" Context="auth">
+                                    <button type="button"
+                                            class="btn btn-outline-danger btn-sm bi bi-trash"
+                                            title="Eliminar"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalEliminarFactura"
+                                            @onclick="(() => SolicitarEliminar(context.FacturasId, context.NumFactura))"></button>
+                                </AuthorizeView>
                             </div>
                         </TemplateColumn>
                     </QuickGrid>
                 </div>
             </div>
 
+            @if (!string.IsNullOrWhiteSpace(MensajeError))
+            {
+                <div class="alert alert-danger mt-3 mb-0 py-2 small">@MensajeError</div>
+            }
+
             @* Barra inferior de resumen *@
             <div class="alert alert-success d-flex align-items-center gap-2 mb-0 mt-3">
                 <label class="bi bi-layers mb-0">
                     <strong> Total de registros de facturas: @ListaFacturas.Count</strong>
                 </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Modal de confirmación de eliminación *@
+<div class="modal" id="modalEliminarFactura" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminaci&oacute;n</h5>
+            </div>
+
+            <div class="modal-body">
+                <p>&iquest;Est&aacute;s seguro de que deseas eliminar la factura <strong>F-@NumFacturaAEliminar</strong>?</p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-danger"
+                        data-bs-dismiss="modal"
+                        @onclick="ConfirmarEliminar">
+                    Confirmar
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cerrar
+                </button>
             </div>
         </div>
     </div>
@@ -155,6 +195,14 @@
     public int FiltroProveedorId { get; set; } = 0;
     public DateOnly? FechaDesde { get; set; }
     public DateOnly? FechaHasta { get; set; }
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthStateTask { get; set; }
+
+    private bool EsGerente { get; set; }
+    private string? MensajeError { get; set; }
+    private int? FacturaIdAEliminar { get; set; }
+    private int NumFacturaAEliminar { get; set; }
+
     public string ValorFiltro { get; set; } = string.Empty;
     private DotNetObjectReference<FacturaIndex>? referenciaPagina;
 
@@ -193,6 +241,12 @@
 
     protected override async Task OnInitializedAsync()
     {
+        if (AuthStateTask != null)
+        {
+            var authState = await AuthStateTask;
+            EsGerente = authState.User.IsInRole("Gerente");
+        }
+
         var resProveedores = await proveedoresService.GetList(p => true);
         if (resProveedores.IsSuccess && resProveedores.Value != null)
         {
@@ -289,5 +343,52 @@
     private void ProgramarPago()
     {
         navigationManager.NavigateTo("/Pagos/Programar");
+    }
+
+    private void SolicitarEliminar(int id, int numFactura)
+    {
+        if (!EsGerente)
+        {
+            return;
+        }
+
+        FacturaIdAEliminar = id;
+        NumFacturaAEliminar = numFactura;
+    }
+
+    private async Task ConfirmarEliminar()
+    {
+        if (!EsGerente || !FacturaIdAEliminar.HasValue)
+        {
+            return;
+        }
+
+        var id = FacturaIdAEliminar.Value;
+        FacturaIdAEliminar = null;
+        NumFacturaAEliminar = 0;
+        await Eliminar(id);
+    }
+
+    public async Task Eliminar(int id)
+    {
+        if (!EsGerente)
+        {
+            return;
+        }
+
+        MensajeError = null;
+        try
+        {
+            var res = await facturasService.Eliminar(id);
+            if (!res.IsSuccess)
+            {
+                return;
+            }
+            await Filtro();
+        }
+        catch
+        {
+            MensajeError = "No se puede eliminar la factura porque tiene pagos o devoluciones asociadas.";
+        }
     }
 }
