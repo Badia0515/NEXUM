@@ -1,0 +1,193 @@
+@page "/Cierres/Edit/{id:int}"
+@attribute [Authorize(Roles = "Gerente")]
+@rendermode InteractiveServer
+@inject CierrePeriodoService cierresService
+@inject UsuarioServices usuarioServices
+@inject NavigationManager navigationManager
+
+<PageTitle>Editar Cierre de Período</PageTitle>
+
+<div class="container mt-4">
+    <div class="card shadow-lg">
+        <div class="card-header d-flex align-items-center gap-3">
+            <div class="bg-success text-white rounded p-2 d-flex align-items-center justify-content-center">
+                <i class="bi bi-calendar2-range fs-4"></i>
+            </div>
+            <div>
+                <h5 class="card-title mb-0">Editar Cierre de Período</h5>
+                <span class="text-muted">
+                    Modificar el cierre administrativo de cuentas por pagar
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <EditForm Model="Cierre" OnValidSubmit="Guardar">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="alert alert-danger" />
+
+                @if (!string.IsNullOrEmpty(Error))
+                {
+                    <div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span>@Error</span>
+                    </div>
+                }
+
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-success text-white">
+                                <h6 class="mb-0">
+                                    <i class="bi bi-pencil-square me-2"></i>Datos del Cierre
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row mb-3 align-items-center">
+                                    <label class="col-sm-4 col-form-label">
+                                        <strong>Número de Cierre:</strong>
+                                    </label>
+                                    <div class="col-sm-8">
+                                        <InputText class="form-control bg-light" readonly @bind-Value="Cierre.NumeroCierre" />
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3 align-items-center">
+                                    <label class="col-sm-4 col-form-label">
+                                        <strong>Período (mes/año): <span class="text-danger">*</span></strong>
+                                    </label>
+                                    <div class="col-sm-8">
+                                        <div class="input-group">
+                                            <InputText class="form-control" placeholder="MM/yyyy" @bind-Value="Cierre.Periodo" />
+                                            <button type="button" class="btn btn-outline-success" title="Calcular facturas del período" @onclick="CalcularFacturasPeriodo">
+                                                <i class="bi bi-calculator"></i>
+                                            </button>
+                                        </div>
+                                        <ValidationMessage For="@(() => Cierre.Periodo)" />
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3 align-items-center">
+                                    <label class="col-sm-4 col-form-label">
+                                        <strong>Fecha de Cierre: <span class="text-danger">*</span></strong>
+                                    </label>
+                                    <div class="col-sm-8">
+                                        <InputDate class="form-control" @bind-Value="Cierre.FechaCierre" />
+                                        <ValidationMessage For="@(() => Cierre.FechaCierre)" />
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3 align-items-center">
+                                    <label class="col-sm-4 col-form-label">
+                                        <strong>Usuario Responsable: <span class="text-danger">*</span></strong>
+                                    </label>
+                                    <div class="col-sm-8">
+                                        <InputSelect class="form-select" @bind-Value="Cierre.UsuarioId">
+                                            <option value="0">Seleccionar usuario</option>
+                                            @foreach (var u in ListaUsuarios)
+                                            {
+                                                <option value="@u.UsuarioId">@u.Nombre @u.Apellido (@u.Rol)</option>
+                                            }
+                                        </InputSelect>
+                                        <ValidationMessage For="@(() => Cierre.UsuarioId)" />
+                                    </div>
+                                </div>
+
+                                <div class="row mb-3 align-items-center">
+                                    <label class="col-sm-4 col-form-label">
+                                        <strong>Facturas Procesadas: <span class="text-danger">*</span></strong>
+                                    </label>
+                                    <div class="col-sm-8">
+                                        <InputNumber class="form-control" @bind-Value="Cierre.CantidadFacturasProcesadas" />
+                                        <ValidationMessage For="@(() => Cierre.CantidadFacturasProcesadas)" />
+                                    </div>
+                                </div>
+
+                                <div class="row mb-2">
+                                    <label class="col-sm-4 col-form-label">
+                                        <strong>Observaciones: <span class="text-danger">*</span></strong>
+                                    </label>
+                                    <div class="col-sm-8">
+                                        <InputTextArea class="form-control" rows="4" @bind-Value="Cierre.Observaciones" />
+                                        <ValidationMessage For="@(() => Cierre.Observaciones)" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer d-flex justify-content-between mt-3">
+                    <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2" @onclick="Volver">
+                        <i class="bi bi-arrow-left"></i>
+                        <span>Volver</span>
+                    </button>
+                    <button type="submit" class="btn btn-success d-flex align-items-center gap-2">
+                        <i class="bi bi-save"></i>
+                        <span>Guardar</span>
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int id { get; set; }
+
+    public CierrePeriodo Cierre { get; set; } = new();
+    public List<Usuarios> ListaUsuarios { get; set; } = new();
+    public string Error { get; set; } = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var resUsuarios = await usuarioServices.GetList(u => true);
+        if (resUsuarios.IsSuccess && resUsuarios.Value != null)
+        {
+            ListaUsuarios = resUsuarios.Value;
+        }
+
+        var resCierre = await cierresService.Buscar(id);
+        if (resCierre.IsSuccess && resCierre.Value != null)
+        {
+            Cierre = resCierre.Value;
+        }
+        else
+        {
+            navigationManager.NavigateTo("/Cierres/Index");
+        }
+    }
+
+    private async Task CalcularFacturasPeriodo()
+    {
+        if (string.IsNullOrWhiteSpace(Cierre.Periodo))
+        {
+            return;
+        }
+
+        var partes = Cierre.Periodo.Trim().Split('/', '-');
+        if (partes.Length == 2 && int.TryParse(partes[0], out int mes) && int.TryParse(partes[1], out int anio) && mes >= 1 && mes <= 12)
+        {
+            Cierre.CantidadFacturasProcesadas = await cierresService.ContarFacturasPorPeriodo(mes, anio);
+        }
+    }
+
+    private async Task Guardar()
+    {
+        Error = string.Empty;
+        var res = await cierresService.Guardar(Cierre);
+        if (!res.IsSuccess)
+        {
+            Error = res.Error.Description ?? "No se pudo actualizar el cierre de período.";
+            return;
+        }
+
+        navigationManager.NavigateTo("/Cierres/Index");
+    }
+
+    private void Volver()
+    {
+        navigationManager.NavigateTo("/Cierres/Index");
+    }
+}
