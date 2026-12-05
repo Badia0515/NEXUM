@@ -2,7 +2,7 @@ html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 }
 .FondoLogin {
-    background-image: url('/FondoLogin-nexus.jpg');
+    background-image: url('/FondoLogin-nexus.png');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
