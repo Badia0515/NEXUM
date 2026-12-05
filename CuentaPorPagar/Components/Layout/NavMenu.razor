@@ -89,8 +89,8 @@
     <nav class="nav flex-column px-3 py-2">
         <AuthorizeView>
             <Authorized Context="auth">
-                <div class="d-flex align-items-center gap-2 p-2 mb-2 border border-light border-opacity-25 rounded bg-white bg-opacity-10 shadow-sm w-100">
-                    <span class="badge rounded-circle bg-white bg-opacity-25 text-white p-2 d-inline-flex align-items-center justify-content-center flex-shrink-0 fw-bold">
+                <div class="d-flex align-items-center gap-2 p-2 mb-2 border border-secondary border-opacity-50 rounded bg-white bg-opacity-10 shadow-sm w-100">
+                    <span class="badge rounded-circle bg-success text-white p-2 d-inline-flex align-items-center justify-content-center flex-shrink-0 fw-bold">
                         @(string.IsNullOrWhiteSpace(auth.User.Identity?.Name) ? "U" : auth.User.Identity.Name.Trim()[0].ToString().ToUpper())
                     </span>
 
@@ -103,7 +103,7 @@
                 <form method="post" action="/auth/logout" class="m-0 w-100">
                     <AntiforgeryToken />
                     <button type="submit" class="btn btn-outline-danger btn-sm w-100 rounded py-2 fw-medium">
-                        Cerrar sesion
+                        <span class="bi bi-box-arrow-right me-1"></span>Cerrar sesion
                     </button>
                 </form>
             </Authorized>

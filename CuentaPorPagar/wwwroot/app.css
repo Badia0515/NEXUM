@@ -11,17 +11,11 @@ html, body {
     width: 100%;
 }
 a, .btn-link {
-    color: #0F766E;
-}
-
-.btn-primary {
-    color: #fff;
-    background-color: #14B8A6;
-    border-color: #0D9488;
+    color: #008999;
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #14B8A6;
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #00bcd4;
 }
 
 .content {
@@ -33,7 +27,7 @@ h1:focus {
 }
 
 .valid.modified:not([type=checkbox]) {
-    outline: 1px solid #14B8A6;
+    outline: 1px solid #00bcd4;
 }
 
 .invalid {
@@ -74,4 +68,151 @@ h1:focus {
 
 .table thead th {
     white-space: nowrap;
+}
+
+/* Paleta azul-cian completa del sistema (sin alterar badges de estado en tablas ni gráficos) */
+:root {
+    --bs-primary: #008999;
+    --bs-primary-rgb: 0, 137, 153;
+    --bs-link-color: #008999;
+    --bs-link-hover-color: #006c7a;
+    --bs-success: #008999;
+    --bs-success-rgb: 0, 137, 153;
+    --bs-success-text-emphasis: #005b66;
+    --bs-success-bg-subtle: #dff6fa;
+    --bs-success-border-subtle: #a5e4ee;
+}
+
+td .badge {
+    --bs-success: #198754;
+    --bs-success-rgb: 25, 135, 84;
+    --bs-success-text-emphasis: #0a3622;
+    --bs-success-bg-subtle: #d1e7dd;
+    --bs-success-border-subtle: #a3cfbb;
+}
+
+.btn-primary {
+    --bs-btn-bg: #008999;
+    --bs-btn-border-color: #007685;
+    --bs-btn-hover-bg: #007685;
+    --bs-btn-hover-border-color: #006370;
+    --bs-btn-active-bg: #006370;
+    --bs-btn-active-border-color: #005560;
+    color: #fff;
+    background-color: #008999;
+    border-color: #007685;
+}
+
+    .btn-primary:hover, .btn-primary:active {
+        background-color: #007685;
+        border-color: #006370;
+    }
+
+.btn-outline-primary {
+    --bs-btn-color: #008999;
+    --bs-btn-border-color: #008999;
+    --bs-btn-hover-bg: #008999;
+    --bs-btn-hover-border-color: #008999;
+    color: #008999;
+    border-color: #008999;
+}
+
+    .btn-outline-primary:hover {
+        background-color: #008999;
+        border-color: #008999;
+        color: #ffffff;
+    }
+
+.bg-primary:not(td .badge) {
+    background-color: #008999 !important;
+}
+
+.text-primary:not(td .badge) {
+    color: #008999 !important;
+}
+
+.btn-success {
+    --bs-btn-bg: #008999;
+    --bs-btn-border-color: #007685;
+    --bs-btn-hover-bg: #007685;
+    --bs-btn-hover-border-color: #006370;
+    --bs-btn-active-bg: #006370;
+    --bs-btn-active-border-color: #005560;
+    background-color: #008999;
+    border-color: #007685;
+    color: #ffffff;
+}
+
+    .btn-success:hover, .btn-success:active, .btn-success:focus-visible {
+        background-color: #007685;
+        border-color: #006370;
+        color: #ffffff;
+    }
+
+.btn-outline-success {
+    --bs-btn-color: #008999;
+    --bs-btn-border-color: #008999;
+    --bs-btn-hover-bg: #008999;
+    --bs-btn-hover-border-color: #008999;
+    color: #008999;
+    border-color: #008999;
+}
+
+    .btn-outline-success:hover {
+        background-color: #008999;
+        border-color: #008999;
+        color: #ffffff;
+    }
+
+.bg-success:not(td .badge) {
+    background-color: #008999 !important;
+}
+
+.text-success:not(td .badge) {
+    color: #008999 !important;
+}
+
+.bg-success-subtle:not(td .badge) {
+    background-color: #dff6fa !important;
+}
+
+.border-success-subtle:not(td .badge) {
+    border-color: #a5e4ee !important;
+}
+
+.table {
+    --bs-table-border-color: #e2e8f0;
+}
+
+.table-success {
+    --bs-table-bg: #dff6fa;
+    --bs-table-color: #0f172a;
+    --bs-table-border-color: #bae8f0;
+    --bs-table-hover-bg: #cdeff5;
+}
+
+.table thead th {
+    background-color: #dff6fa;
+    color: #0f172a;
+    border-bottom: 1px solid #bae8f0;
+}
+
+.alert-success {
+    background-color: #dff6fa;
+    border-color: #a5e4ee;
+    color: #006c7a;
+}
+
+.alert-info {
+    background-color: #d2f4f9;
+    border-color: #7de0ee;
+    color: #0c5460;
+}
+
+.card {
+    border-color: #e2e8f0;
+}
+
+.card-header.bg-white {
+    border-bottom-color: #e2e8f0;
 }
