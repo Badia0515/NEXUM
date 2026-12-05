@@ -53,7 +53,7 @@ namespace CuentasPorPagar.Services
                     context,
                     pagos.PagosId,
                     ObtenerAccion(TipoAccion.PagoProgramado),
-                    $"Pago programado por RD$ {pagos.Monto:N2} ({pagos.TipoPago} - Ref: {pagos.Referencia})",
+                    $"Pago programado por $ {pagos.Monto:N2} ({pagos.TipoPago} - Ref: {pagos.Referencia})",
                     usuarioId
                 );
                 await context.SaveChangesAsync();
@@ -108,7 +108,7 @@ namespace CuentasPorPagar.Services
                     contexto,
                     pago.PagosId,
                     ObtenerAccion(TipoAccion.PagoAprobado),
-                    $"Pago aprobado por RD$ {pago.Monto:N2}",
+                    $"Pago aprobado por $ {pago.Monto:N2}",
                     usuarioId
                 );
             }
@@ -118,7 +118,7 @@ namespace CuentasPorPagar.Services
                     contexto,
                     pago.PagosId,
                     ObtenerAccion(TipoAccion.PagoRechazado),
-                    $"Pago rechazado por RD$ {pago.Monto:N2}",
+                    $"Pago rechazado por $ {pago.Monto:N2}",
                     usuarioId
                 );
             }
@@ -128,7 +128,29 @@ namespace CuentasPorPagar.Services
                     contexto,
                     pago.PagosId,
                     ObtenerAccion(TipoAccion.PagoEmitido),
-                    $"Pago emitido por RD$ {pago.Monto:N2}",
+                    $"Pago emitido por $ {pago.Monto:N2}",
+                    usuarioId
+                );
+            }
+            else if (nuevoEstado == "Por Aprobar")
+            {
+                var factura = await contexto.Facturas.FindAsync(pago.FacturaId);
+                if (factura != null && factura.Estado == "Pagada")
+                {
+                    bool tieneOtrosAprobados = await contexto.pagos
+                        .AnyAsync(p => p.FacturaId == pago.FacturaId && p.PagosId != pagosId && p.Estado == "Aprobada");
+
+                    if (!tieneOtrosAprobados)
+                    {
+                        factura.Estado = "Pendiente";
+                    }
+                }
+
+                await AgregarTransaccion(
+                    contexto,
+                    pago.PagosId,
+                    "Pago Retornado",
+                    $"Pago retornado a Por Aprobar por $ {pago.Monto:N2}",
                     usuarioId
                 );
             }

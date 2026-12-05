@@ -7,20 +7,20 @@
 
     <div class="card-body">
         <div class="card shadow-sm">
-            <div class="table-responsive">
+            <div class="table-responsive tabla-scroll">
                 <QuickGrid Items="Facturas.AsQueryable()" Class="table table-hover align-middle mb-0">
                     <TemplateColumn Title="No. Factura">
                         <span class="fw-semibold">F-@context.NumFactura.ToString("D4")</span>
                     </TemplateColumn>
                     <PropertyColumn Property="f => f.Fecha" Title="Fecha" Format="dd/MM/yyyy"></PropertyColumn>
                     <TemplateColumn Title="Monto">
-                        <span>RD$ @context.Detalles.Sum(d => d.Cantidad * d.Precio).ToString("N2")</span>
+                        <span>$ @context.Detalles.Sum(d => d.Cantidad * d.Precio).ToString("N2")</span>
                     </TemplateColumn>
                     <TemplateColumn Title="Pagado">
-                        <span>RD$ @(context.Estado == "Pagada" ? context.Detalles.Sum(d => d.Cantidad * d.Precio).ToString("N2") : "0.00")</span>
+                        <span>$ @(context.Estado == "Pagada" ? context.Detalles.Sum(d => d.Cantidad * d.Precio).ToString("N2") : "0.00")</span>
                     </TemplateColumn>
                     <TemplateColumn Title="Saldo">
-                        <span class="fw-semibold">RD$ @(context.Estado == "Pagada" ? "0.00" : context.Detalles.Sum(d => d.Cantidad * d.Precio).ToString("N2"))</span>
+                        <span class="fw-semibold">$ @(context.Estado == "Pagada" ? "0.00" : context.Detalles.Sum(d => d.Cantidad * d.Precio).ToString("N2"))</span>
                     </TemplateColumn>
                     <TemplateColumn Title="Estado">
                         @if (context.Estado == "Pagada")

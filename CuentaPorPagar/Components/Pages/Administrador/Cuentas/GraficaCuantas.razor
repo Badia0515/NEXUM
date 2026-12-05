@@ -17,7 +17,7 @@ else
         <ApexPointSeries TItem="Facturas"
                          Items="Facturas"
                          SeriesType="SeriesType.Donut"
-                         Name="Monto (RD$)"
+                         Name="Monto ($)"
                          XValue="@(e => string.IsNullOrWhiteSpace(e.Estado) ? "Pendiente" : e.Estado)"
                          YAggregate="@(e => e.Sum(f => (decimal)f.Detalles.Sum(d => d.Cantidad * d.Precio)))"
                          OrderByDescending="e => e.Y" />

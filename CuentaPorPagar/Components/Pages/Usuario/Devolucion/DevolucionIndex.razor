@@ -70,7 +70,7 @@
             </div>
 
             @* Tabla QuickGrid *@
-            <div class="table-responsive">
+            <div class="table-responsive tabla-scroll">
                 <QuickGrid Items="ListaDevoluciones.AsQueryable()" Class="table table-bordered table-hover align-middle">
                     <PropertyColumn Property="d => d.DevolucionId" Title="Id"></PropertyColumn>
                     <PropertyColumn Property="d => d.Factura != null ? d.Factura.NumFactura : 0" Title="No. Factura"></PropertyColumn>

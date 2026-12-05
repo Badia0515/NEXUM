@@ -82,7 +82,7 @@
 
             @* Cuadro con sombra y tabla QuickGrid *@
             <div class="card shadow-sm">
-                <div class="table-responsive">
+                <div class="table-responsive tabla-scroll">
                     <QuickGrid Items="ListaFacturas.AsQueryable()" Class="table table-hover align-middle mb-0">
                         <PropertyColumn Property="f => f.FacturasId" Title="ID"></PropertyColumn>
                         <TemplateColumn Title="No. Factura">
@@ -91,7 +91,7 @@
                         <PropertyColumn Property="f => f.Proveedor != null ? f.Proveedor.Nombre : string.Empty" Title="Proveedor"></PropertyColumn>
                         <PropertyColumn Property="f => f.Fecha" Title="Fecha" Format="dd/MM/yyyy"></PropertyColumn>
                         <TemplateColumn Title="Monto">
-                            <span class="fw-semibold">RD$ @ObtenerMontoFactura(context).ToString("N2")</span>
+                            <span class="fw-semibold">$ @ObtenerMontoFactura(context).ToString("N2")</span>
                         </TemplateColumn>
                         <TemplateColumn Title="Estado">
                             @if (context.Estado == "Pagada")

@@ -10,7 +10,7 @@
     @foreach (var factura in FacturasPagadas)
     {
         <option value="@factura.FacturasId">
-            Factura #@factura.NumFactura - @(factura.Proveedor != null ? factura.Proveedor.Nombre : "Sin Proveedor") (RD$ @ObtenerMonto(factura).ToString("N2"))
+            Factura #@factura.NumFactura - @(factura.Proveedor != null ? factura.Proveedor.Nombre : "Sin Proveedor") ($ @ObtenerMonto(factura).ToString("N2"))
         </option>
     }
 </InputSelect>

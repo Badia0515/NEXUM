@@ -78,7 +78,7 @@
                             <h6 class="mb-0 fw-bold">Facturas</h6>
                         </div>
                         <div class="card-body">
-                            <div class="table-responsive">
+                            <div class="table-responsive tabla-scroll">
                                 <table class="table table-hover align-middle mb-0">
                                     <thead class="table-success">
                                         <tr>
@@ -115,7 +115,7 @@
                                                         }
                                                     </td>
                                                     <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
-                                                    <td class="fw-semibold">RD$ @ObtenerMontoFactura(item).ToString("N2")</td>
+                                                    <td class="fw-semibold">$ @ObtenerMontoFactura(item).ToString("N2")</td>
                                                     <td class="text-center">
                                                         @if (item.Estado == "Pagada" || item.Estado == "Aprobada")
                                                         {

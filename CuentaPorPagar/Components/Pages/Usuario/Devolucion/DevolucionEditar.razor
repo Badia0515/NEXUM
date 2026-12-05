@@ -146,18 +146,18 @@
                                     <span>
                                         @if (FacturaSeleccionada != null)
                                         {
-                                            <span>RD$ @ObtenerMontoFactura(FacturaSeleccionada).ToString("N2")</span>
+                                            <span>$ @ObtenerMontoFactura(FacturaSeleccionada).ToString("N2")</span>
                                         }
                                         else
                                         {
-                                            <span>RD$ 0.00</span>
+                                            <span>$ 0.00</span>
                                         }
                                     </span>
                                 </div>
 
                                 <div class="d-flex justify-content-between align-items-center pt-2">
                                     <label class="bi bi-coin text-success mb-0"><strong> Saldo Pendiente:</strong></label>
-                                    <span class="fw-bold text-success">RD$ @SaldoPendiente.ToString("N2")</span>
+                                    <span class="fw-bold text-success">$ @SaldoPendiente.ToString("N2")</span>
                                 </div>
                             </div>
                         </div>

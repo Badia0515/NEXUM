@@ -42,7 +42,7 @@
                     <div class="input-group">
                         <span class="input-group-text bg-white bi bi-file-earmark-text text-success"></span>
                         <input class="form-control bg-light"
-                               value="@(FacturaSeleccionada.FacturasId > 0 ? $"Factura #{FacturaSeleccionada.NumFactura} - {(FacturaSeleccionada.Proveedor != null ? FacturaSeleccionada.Proveedor.Nombre : "Sin Proveedor")} (Monto: RD$ {MontoFactura:N2})" : "--")"
+                               value="@(FacturaSeleccionada.FacturasId > 0 ? $"Factura #{FacturaSeleccionada.NumFactura} - {(FacturaSeleccionada.Proveedor != null ? FacturaSeleccionada.Proveedor.Nombre : "Sin Proveedor")} (Monto: $ {MontoFactura:N2})" : "--")"
                                readonly />
                     </div>
                 </div>
@@ -72,7 +72,7 @@
                             <label class="bi bi-cash-stack text-success fs-4 mb-0"></label>
                             <div>
                                 <div class="text-muted small"><strong>Monto Factura</strong></div>
-                                <div class="fw-bold">RD$ @MontoFactura.ToString("N2")</div>
+                                <div class="fw-bold">$ @MontoFactura.ToString("N2")</div>
                             </div>
                         </div>
 
@@ -127,7 +127,7 @@
                                     <strong>Monto Factura:</strong>
                                 </label>
                                 <input class="form-control bg-light"
-                                       value="RD$ @MontoFactura.ToString("N2")"
+                                       value="$ @MontoFactura.ToString("N2")"
                                        readonly />
                             </div>
 
@@ -147,7 +147,7 @@
                                     <strong>Saldo Pendiente:</strong>
                                 </label>
                                 <input class="form-control bg-light fw-bold text-success"
-                                       value="RD$ @SaldoPendiente.ToString("N2")"
+                                       value="$ @SaldoPendiente.ToString("N2")"
                                        readonly />
                             </div>
                         </div>
@@ -180,7 +180,7 @@
                                         <strong>Monto a Pagar:</strong>
                                     </label>
                                     <input class="form-control bg-light fw-bold text-success"
-                                           value="RD$ @pago.Monto.ToString("N2")"
+                                           value="$ @pago.Monto.ToString("N2")"
                                            readonly />
                                 </div>
 

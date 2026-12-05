@@ -50,7 +50,7 @@
                                 @foreach (var factura in ListaFacturas)
                                 {
                                     <option value="@factura.FacturasId">
-                                        Factura #@factura.NumFactura - @(factura.Proveedor != null ? factura.Proveedor.Nombre : "Sin Proveedor") (Monto: RD$ @ObtenerMontoFactura(factura).ToString("N2"))
+                                        Factura #@factura.NumFactura - @(factura.Proveedor != null ? factura.Proveedor.Nombre : "Sin Proveedor") (Monto: $ @ObtenerMontoFactura(factura).ToString("N2"))
                                     </option>
                                 }
                             </InputSelect>
@@ -83,7 +83,7 @@
                                 <label class="bi bi-cash-stack text-success fs-4 mb-0"></label>
                                 <div>
                                     <div class="text-muted small"><strong>Monto Factura</strong></div>
-                                    <div class="fw-bold">RD$ @MontoFactura.ToString("N2")</div>
+                                    <div class="fw-bold">$ @MontoFactura.ToString("N2")</div>
                                 </div>
                             </div>
 
@@ -140,7 +140,7 @@
                                         <strong>Monto Factura:</strong>
                                     </label>
                                     <input class="form-control bg-light"
-                                           value="RD$ @MontoFactura.ToString("N2")"
+                                           value="$ @MontoFactura.ToString("N2")"
                                            readonly />
                                 </div>
 
@@ -160,7 +160,7 @@
                                         <strong>Saldo Pendiente:</strong>
                                     </label>
                                     <input class="form-control bg-light fw-bold text-success"
-                                           value="RD$ @SaldoPendiente.ToString("N2")"
+                                           value="$ @SaldoPendiente.ToString("N2")"
                                            readonly />
                                 </div>
                             </div>
@@ -372,7 +372,7 @@
                 EstadoPago: pago.Estado,
                 EstadoFactura: FacturaSeleccionada.Estado ?? "Pendiente",
                 Monto: pago.Monto,
-                Mensaje: $"Se programó el pago PP-{pago.PagosId:D4} (Factura #{FacturaSeleccionada.NumFactura}) por RD$ {pago.Monto:N2}.",
+                Mensaje: $"Se programó el pago PP-{pago.PagosId:D4} (Factura #{FacturaSeleccionada.NumFactura}) por $ {pago.Monto:N2}.",
                 DestinatarioRol: "Gerente",
                 EnviadoEn: DateTimeOffset.UtcNow,
                 UrlDestino: "/Pagos/Aprobar");
