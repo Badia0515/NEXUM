@@ -67,7 +67,7 @@
 
                 <div class="col-md-2 d-flex gap-2">
                     <button type="button" class="btn btn-success w-100 bi bi-search" @onclick="Filtro"></button>
-                    <button type="button" class="btn btn-outline-secondary w-100 bi bi-arrow-clockwise" @onclick="Restablecer"></button>
+                    <button type="button" class="btn btn-outline-secondary bi bi-arrow-clockwise" title="Restablecer" @onclick="Restablecer"></button>
                 </div>
             </div>
 
@@ -168,7 +168,13 @@
         if (firstRender)
         {
             referenciaPagina = DotNetObjectReference.Create(this);
-            await JS.InvokeVoidAsync("notificacionesSignalR.registrar", referenciaPagina);
+            try
+            {
+                await JS.InvokeVoidAsync("notificacionesSignalR.registrar", referenciaPagina);
+            }
+            catch (JSDisconnectedException) { }
+            catch (InvalidOperationException) { }
+            catch (TaskCanceledException) { }
         }
     }
 

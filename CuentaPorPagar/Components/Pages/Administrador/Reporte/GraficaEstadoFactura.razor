@@ -22,7 +22,13 @@
     [Parameter]
     public List<Facturas> Facturas { get; set; } = new List<Facturas>();
 
-    private ApexChartOptions<Facturas> options = new();
+    private ApexChartOptions<Facturas> options = new()
+    {
+        Legend = new Legend
+        {
+            Position = LegendPosition.Bottom
+        }
+    };
 
     protected override void OnParametersSet()
     {

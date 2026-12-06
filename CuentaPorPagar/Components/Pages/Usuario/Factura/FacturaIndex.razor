@@ -211,7 +211,13 @@
         if (firstRender)
         {
             referenciaPagina = DotNetObjectReference.Create(this);
-            await JS.InvokeVoidAsync("notificacionesSignalR.registrar", referenciaPagina);
+            try
+            {
+                await JS.InvokeVoidAsync("notificacionesSignalR.registrar", referenciaPagina);
+            }
+            catch (JSDisconnectedException) { }
+            catch (InvalidOperationException) { }
+            catch (TaskCanceledException) { }
         }
     }
 

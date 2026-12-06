@@ -80,16 +80,10 @@
 
                                 <div class="row mb-3 align-items-center">
                                     <label class="col-sm-4 col-form-label">
-                                        <strong>Usuario Responsable: <span class="text-danger">*</span></strong>
+                                        <strong>Usuario Responsable:</strong>
                                     </label>
                                     <div class="col-sm-8">
-                                        <InputSelect class="form-select" @bind-Value="Cierre.UsuarioId">
-                                            <option value="0">Seleccionar usuario</option>
-                                            @foreach (var u in ListaUsuarios)
-                                            {
-                                                <option value="@u.UsuarioId">@u.Nombre @u.Apellido (@u.Rol)</option>
-                                            }
-                                        </InputSelect>
+                                        <input type="text" class="form-control bg-light" value="@UsuarioResponsableNombre" readonly />
                                         <ValidationMessage For="@(() => Cierre.UsuarioId)" />
                                     </div>
                                 </div>
@@ -142,18 +136,12 @@
         Periodo = DateTime.Today.ToString("MM/yyyy")
     };
 
-    public List<Usuarios> ListaUsuarios { get; set; } = new();
+    public string UsuarioResponsableNombre { get; set; } = string.Empty;
     public string Error { get; set; } = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
         Cierre.NumeroCierre = await cierresService.GenerarSiguienteNumeroCierre();
-
-        var resUsuarios = await usuarioServices.GetList(u => true);
-        if (resUsuarios.IsSuccess && resUsuarios.Value != null)
-        {
-            ListaUsuarios = resUsuarios.Value;
-        }
 
         if (AuthStateTask != null)
         {
@@ -163,6 +151,8 @@
             {
                 Cierre.UsuarioId = usuarioId;
             }
+
+            UsuarioResponsableNombre = auth.User.Identity?.Name ?? string.Empty;
         }
 
         await CalcularFacturasPeriodo();

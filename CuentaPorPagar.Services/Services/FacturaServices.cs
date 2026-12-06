@@ -34,7 +34,7 @@ public class FacturaServices(IDbContextFactory<ContextBD> contextFactory) : ISer
         // evitar referencias circulares
         foreach (var det in factura.Detalles)
         {
-            det.factura = null;
+            det.factura = null!;
         }
         ctx.Facturas.Add(factura);
         await AfectarProveedor(factura.Detalles.ToArray(), Operacion.Suma);
@@ -59,7 +59,7 @@ public class FacturaServices(IDbContextFactory<ContextBD> contextFactory) : ISer
         await contexto.FacturaDetalle.Where(d => d.FacturasId == factura.FacturasId).ExecuteDeleteAsync();
         foreach (var item in factura.Detalles)
         {
-            item.factura = null;
+            item.factura = null!;
             item.FacturasId = 0;
         }
         contexto.Facturas.Update(factura);

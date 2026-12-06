@@ -62,7 +62,7 @@ public class ProveedoresService(IDbContextFactory<ContextBD> contextFactory) : I
         
         foreach (var det in entidad.detalle)
         {
-            det.Proveedor = null;
+            det.Proveedor = null!;
             det.DetalleId = 0;
         }
 

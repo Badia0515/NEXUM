@@ -29,10 +29,10 @@
         </div>
 
         <div class="card-body">
-            @* Filtros *@
-            <div class="row mb-3 g-2 align-items-end">
-                <div class="col-md-3">
-                    <label class="form-label"><strong>Filtrar por</strong></label>
+            @* Barra de filtros *@
+            <div class="row g-3 align-items-end mb-4">
+                <div class="col-md-2">
+                    <label class="form-label mb-1"><strong>Filtrar por:</strong></label>
                     <InputSelect class="form-select" @bind-Value="Filtrar">
                         <option value="NumeroCierre">Número de Cierre</option>
                         <option value="Periodo">Período (mes/año)</option>
@@ -40,31 +40,33 @@
                     </InputSelect>
                 </div>
 
-                <div class="col-md-4">
-                    <label class="form-label"><strong>Búsqueda</strong></label>
-                    <InputText class="form-control" placeholder="Buscar..." @bind-Value="ValorFiltro" />
+                <div class="col-md-3">
+                    <label class="form-label mb-1"><strong>Búsqueda:</strong></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white bi bi-search text-muted"></span>
+                        <input type="text"
+                               class="form-control"
+                               placeholder="Escriba para buscar..."
+                               @bind="ValorFiltro" />
+                    </div>
                 </div>
 
                 <div class="col-md-2">
-                    <label class="form-label"><strong>Desde</strong></label>
+                    <label class="form-label mb-1"><strong>Desde:</strong></label>
                     <InputDate class="form-control" @bind-Value="FechaDesde" />
                 </div>
 
-                <div class="col-md-3">
-                    <label class="form-label"><strong>Hasta</strong></label>
+                <div class="col-md-2">
+                    <label class="form-label mb-1"><strong>Hasta:</strong></label>
                     <InputDate class="form-control" @bind-Value="FechaHasta" />
                 </div>
-            </div>
 
-            <div class="d-flex justify-content-end gap-2 mb-3">
-                <button type="button" class="btn btn-success d-flex align-items-center gap-2" @onclick="Filtro">
-                    <span class="bi bi-funnel"></span>
-                    <span>Filtrar</span>
-                </button>
-                <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2" @onclick="Restablecer">
-                    <span class="bi bi-arrow-clockwise"></span>
-                    <span>Restablecer</span>
-                </button>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="button" class="btn btn-success w-100 bi bi-funnel" @onclick="Filtro">
+                        Filtrar
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary bi bi-arrow-clockwise" @onclick="Restablecer"></button>
+                </div>
             </div>
 
             @if (!string.IsNullOrWhiteSpace(MensajeError))

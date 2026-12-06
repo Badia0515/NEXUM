@@ -1,5 +1,7 @@
 html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: clamp(13px, 0.78rem + 0.15vw, 16px);
+    overflow-x: hidden;
 }
 .FondoLogin {
     background-image: url('/FondoLogin-nexus.png');
@@ -9,6 +11,7 @@ html, body {
     background-attachment: fixed;
     min-height: 100vh;
     width: 100%;
+    overflow-y: auto;
 }
 a, .btn-link {
     color: #008999;
@@ -20,6 +23,8 @@ a, .btn-link {
 
 .content {
     padding-top: 1.1rem;
+    min-width: 0;
+    max-width: 100%;
 }
 
 h1:focus {
@@ -63,10 +68,32 @@ h1:focus {
 
 .tabla-scroll {
     max-height: 420px;
+    overflow-x: auto;
     overflow-y: auto;
 }
 
-.table thead th {
+.table {
+    --bs-table-border-color: #e2e8f0;
+    width: 100%;
+    font-size: clamp(0.76rem, 0.72rem + 0.22vw, 0.92rem);
+}
+
+.table th,
+.table td {
+    vertical-align: middle;
+    padding: clamp(0.4rem, 0.35rem + 0.2vw, 0.65rem) clamp(0.5rem, 0.4rem + 0.25vw, 0.75rem);
+    line-height: 1.35;
+}
+
+.table thead th,
+.table-responsive .table td,
+.tabla-scroll .table td {
+    white-space: nowrap;
+}
+
+.table td .badge,
+.table td .btn,
+.table td .d-flex {
     white-space: nowrap;
 }
 
@@ -180,10 +207,6 @@ td .badge {
     border-color: #a5e4ee !important;
 }
 
-.table {
-    --bs-table-border-color: #e2e8f0;
-}
-
 .table-success {
     --bs-table-bg: #dff6fa;
     --bs-table-color: #0f172a;
@@ -264,3 +287,35 @@ td .badge {
         background: linear-gradient(90deg, #006370 0%, #009fb3 100%);
         color: #ffffff;
     }
+
+/* Responsividad global frente al zoom en todas las pantallas */
+.container,
+.container-fluid {
+    max-width: 100%;
+}
+
+.row > [class*="col-"] {
+    min-width: 0;
+}
+
+.card {
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+.card-header,
+.card-footer {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.form-control,
+.form-select,
+.input-group {
+    min-width: 0;
+}
+
+.apexcharts-canvas,
+.apexcharts-svg {
+    max-width: 100% !important;
+}

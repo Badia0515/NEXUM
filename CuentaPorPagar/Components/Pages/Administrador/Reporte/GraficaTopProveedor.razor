@@ -32,6 +32,13 @@
             RedrawOnParentResize = true,
             RedrawOnWindowResize = true
         },
+        Grid = new Grid
+        {
+            Padding = new Padding
+            {
+                Right = 22
+            }
+        },
         DataLabels = new DataLabels
         {
             Enabled = false
@@ -43,9 +50,23 @@
                 Horizontal = true
             }
         },
+        Yaxis = new List<YAxis>
+        {
+            new YAxis
+            {
+                Labels = new YAxisLabels
+                {
+                    MaxWidth = 110,
+                    Style = new AxisLabelStyle
+                    {
+                        FontSize = "11px"
+                    }
+                }
+            }
+        },
         Xaxis = new XAxis
         {
-            TickAmount = 3,
+            TickAmount = 2,
             Labels = new XAxisLabels
             {
                 HideOverlappingLabels = true,
