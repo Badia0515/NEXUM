@@ -1,0 +1,5 @@
+.tabla-pagos-scroll {
+    max-height: 420px;
+    overflow-x: auto;
+    overflow-y: auto;
+}

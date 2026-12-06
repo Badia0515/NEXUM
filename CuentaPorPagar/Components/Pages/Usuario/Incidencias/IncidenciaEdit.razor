@@ -1,0 +1,212 @@
+@page "/Incidencias/Edit/{IncidenciaId:int}"
+@attribute [Authorize(Roles = "Gerente")]
+@rendermode InteractiveServer
+@inject IncidenciaService incidenciaService
+@inject UsuarioServices usuarioServices
+@inject FacturaServices facturaServices
+@inject NavigationManager navigationManager
+
+<PageTitle>Editar Incidencia</PageTitle>
+
+<div class="container mt-4">
+    <div class="card shadow-lg">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-success text-white rounded p-2 d-flex align-items-center justify-content-center">
+                    <i class="bi bi-exclamation-triangle fs-4"></i>
+                </div>
+                <div>
+                    <h5 class="card-title mb-0">Editar Incidencia</h5>
+                    <span class="text-muted">
+                        Modifica la asignación o los detalles del reporte de incidencia
+                    </span>
+                </div>
+            </div>
+
+            <span class="badge bg-light text-dark border px-3 py-2">
+                ID: @Incidencia.IncidenciaId.ToString("D3")
+            </span>
+        </div>
+
+        <EditForm Model="Incidencia" OnValidSubmit="Guardar" FormName="EditarIncidencia">
+            <DataAnnotationsValidator />
+
+            <div class="card-body">
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0">
+                            <i class="bi bi-pencil-square me-2"></i>Datos de la Incidencia
+                        </h6>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    <strong>Usuario que Reporta <span class="text-danger">*</span></strong>
+                                </label>
+                                <InputSelect class="form-select" @bind-Value="Incidencia.UsuarioId">
+                                    <option value="0">Seleccionar usuario</option>
+                                    @foreach (var u in ListaUsuarios)
+                                    {
+                                        <option value="@u.UsuarioId">@u.Nombre @u.Apellido (@u.Rol)</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="@(() => Incidencia.UsuarioId)" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    <strong>Asignar a Empleado <span class="text-danger">*</span></strong>
+                                </label>
+                                <InputSelect class="form-select" @bind-Value="Incidencia.EmpleadoAsignadoId">
+                                    <option value="0">Seleccionar empleado</option>
+                                    @foreach (var emp in ListaEmpleados)
+                                    {
+                                        <option value="@emp.UsuarioId">@emp.Nombre @emp.Apellido</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="@(() => Incidencia.EmpleadoAsignadoId)" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    <strong>Factura Relacionada (opcional)</strong>
+                                </label>
+                                <InputSelect class="form-select" @bind-Value="Incidencia.FacturasId">
+                                    <option value="">Ninguna / General</option>
+                                    @foreach (var f in ListaFacturas)
+                                    {
+                                        <option value="@f.FacturasId">Factura #@f.NumFactura - @(f.Proveedor?.Nombre ?? "")</option>
+                                    }
+                                </InputSelect>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    <strong>Tipo de Incidencia <span class="text-danger">*</span></strong>
+                                </label>
+                                <InputSelect class="form-select" @bind-Value="Incidencia.TipoIncidencia">
+                                    <option value="">Seleccione un tipo</option>
+                                    <option value="Error en Factura">Error en Factura</option>
+                                    <option value="Diferencia de Monto">Diferencia de Monto</option>
+                                    <option value="Factura Duplicada">Factura Duplicada</option>
+                                    <option value="Retraso de Proveedor">Retraso de Proveedor</option>
+                                    <option value="Pago Rechazado">Pago Rechazado</option>
+                                    <option value="Otro">Otro</option>
+                                </InputSelect>
+                                <ValidationMessage For="@(() => Incidencia.TipoIncidencia)" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    <strong>Fecha de Registro <span class="text-danger">*</span></strong>
+                                </label>
+                                <InputDate class="form-control" @bind-Value="Incidencia.FechaRegistro" />
+                                <ValidationMessage For="@(() => Incidencia.FechaRegistro)" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    <strong>Descripción <span class="text-danger">*</span></strong>
+                                </label>
+                                <InputTextArea class="form-control" rows="4" placeholder="Describe el inconveniente detectado" @bind-Value="Incidencia.Descripcion" />
+                                <ValidationMessage For="@(() => Incidencia.Descripcion)" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    <strong>Observaciones <span class="text-danger">*</span></strong>
+                                </label>
+                                <InputTextArea class="form-control" rows="4" placeholder="Ingrese las observaciones adicionales" @bind-Value="Incidencia.Observaciones" />
+                                <ValidationMessage For="@(() => Incidencia.Observaciones)" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Error))
+                {
+                    <div class="alert alert-danger d-flex align-items-center gap-2 mb-0" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span>@Error</span>
+                    </div>
+                }
+            </div>
+
+            <div class="card-footer d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-secondary bi bi-arrow-left" @onclick="Volver">
+                    Volver
+                </button>
+                <button type="submit" class="btn btn-success bi bi-floppy">
+                    Guardar
+                </button>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int IncidenciaId { get; set; }
+
+    public Incidencia Incidencia { get; set; } = new();
+    public List<Usuarios> ListaUsuarios { get; set; } = new();
+    public List<Usuarios> ListaEmpleados { get; set; } = new();
+    public List<Facturas> ListaFacturas { get; set; } = new();
+    public string Error { get; set; } = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var resUsuarios = await usuarioServices.GetList(u => true);
+        if (resUsuarios.IsSuccess && resUsuarios.Value != null)
+        {
+            ListaUsuarios = resUsuarios.Value;
+            ListaEmpleados = ListaUsuarios
+                .Where(u => string.Equals(u.Rol, "Empleado", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            if (!ListaEmpleados.Any())
+            {
+                ListaEmpleados = ListaUsuarios;
+            }
+        }
+
+        var resFacturas = await facturaServices.GetList(f => true);
+        if (resFacturas.IsSuccess && resFacturas.Value != null)
+        {
+            ListaFacturas = resFacturas.Value;
+        }
+
+        if (IncidenciaId > 0)
+        {
+            var resIncidencia = await incidenciaService.Buscar(IncidenciaId);
+            if (resIncidencia.IsSuccess && resIncidencia.Value != null)
+            {
+                Incidencia = resIncidencia.Value;
+            }
+            else
+            {
+                navigationManager.NavigateTo("/Incidencias/Index");
+            }
+        }
+    }
+
+    private async Task Guardar()
+    {
+        Error = string.Empty;
+        var res = await incidenciaService.Guardar(Incidencia);
+        if (!res.IsSuccess)
+        {
+            Error = res.Error.Description ?? "No se pudo actualizar la incidencia.";
+            return;
+        }
+
+        navigationManager.NavigateTo("/Incidencias/Index");
+    }
+
+    private void Volver()
+    {
+        navigationManager.NavigateTo("/Incidencias/Index");
+    }
+}

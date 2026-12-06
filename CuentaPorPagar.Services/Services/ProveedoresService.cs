@@ -62,7 +62,7 @@ public class ProveedoresService(IDbContextFactory<ContextBD> contextFactory) : I
         
         foreach (var det in entidad.detalle)
         {
-            det.Proveedor = null;
+            det.Proveedor = null!;
             det.DetalleId = 0;
         }
 
@@ -101,6 +101,10 @@ public class ProveedoresService(IDbContextFactory<ContextBD> contextFactory) : I
 
         if (proveedor == null)
             return Result.Failure(new Error("Proveedor.NoEncontrado", "El proveedor no fue encontrado."));
+
+        bool tieneFacturas = await contexto.Facturas.AnyAsync(f => f.ProveedorId == id);
+        if (tieneFacturas)
+            return Result.Failure(new Error("Proveedor.ConFacturas", "No se puede eliminar el proveedor porque tiene facturas registradas."));
 
         contexto.ProveedorDetalle.RemoveRange(proveedor.detalle);
         contexto.Proveedores.Remove(proveedor);

@@ -7,53 +7,68 @@
 
 <PageTitle>Iniciar sesión</PageTitle>
 
-<div class="FondoLogin d-flex align-items-center justify-content-center min-vh-100 p-3">
-    <div class="container" style="max-width: 460px;">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h3 class="mb-3 text-center">Iniciar sesion</h3>
-
-                <!-- Botones para alternar entre acceso de Empleado y Gerente -->
-                <div class="btn-group w-100 mb-3" role="group">
-                    <button type="button"
-                            class="btn @(TipoAcceso == "empleado" ? "btn-primary" : "btn-outline-primary")"
-                            @onclick='() => SeleccionarTipo("empleado")'>
-                        Login Empleado
-                    </button>
-                    <button type="button"
-                            class="btn @(TipoAcceso == "gerente" ? "btn-dark" : "btn-outline-dark")"
-                            @onclick='() => SeleccionarTipo("gerente")'>
-                        Login Gerente
-                    </button>
+<div class="FondoLogin d-flex align-items-center justify-content-center justify-content-lg-end min-vh-100 p-3 p-lg-5">
+    <div class="login-wrapper me-lg-5">
+        <div class="card login-card bg-white">
+            <div class="card-body p-4 p-sm-5">
+                <div class="d-flex justify-content-center mb-3">
+                    <div class="login-icon-badge d-inline-flex align-items-center justify-content-center">
+                        <i class="bi bi-people-fill fs-3"></i>
+                    </div>
                 </div>
 
-                <p class="text-muted small text-center mb-3">
-                    Acceso seleccionado: <strong>@(TipoAcceso == "gerente" ? "Gerente" : "Empleado")</strong>
+                <h3 class="fw-bold mb-1 text-center">Iniciar Sesión</h3>
+                <p class="text-muted small text-center mb-4">
+                    Accede al sistema de Cuentas por Pagar.
                 </p>
 
                 @if (!string.IsNullOrEmpty(Error))
                 {
-                    <div class="alert alert-danger">@Error</div>
+                    <div class="alert alert-danger py-2 small">@Error</div>
                 }
 
                 <!-- Envía los datos por POST al endpoint /auth/login -->
                 <form method="post" action="/auth/login">
                     <AntiforgeryToken />
-                    <input type="hidden" name="tipoAcceso" value="@TipoAcceso" />
                     <input type="hidden" name="returnUrl" value="@ReturnUrl" />
 
                     <div class="mb-3">
-                        <label class="form-label">Correo electrónico</label>
-                        <input type="email" name="email" class="form-control" required />
+                        <label class="form-label fw-semibold small">Correo electrónico</label>
+                        <div class="input-group login-input-group">
+                            <span class="input-group-text border-end-0">
+                                <i class="bi bi-envelope"></i>
+                            </span>
+                            <input type="email"
+                                   name="email"
+                                   class="form-control border-start-0"
+                                   placeholder="usuario@cuentasporpagar.com"
+                                   required />
+                        </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Contraseña</label>
-                        <input type="password" name="password" class="form-control" required />
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small">Contraseña</label>
+                        <div class="input-group login-input-group">
+                            <span class="input-group-text border-end-0">
+                                <i class="bi bi-lock"></i>
+                            </span>
+                            <input type="@(MostrarContrasena ? "text" : "password")"
+                                   name="password"
+                                   class="form-control border-start-0 border-end-0"
+                                   placeholder="••••••••"
+                                   required />
+                            <button type="button"
+                                    class="btn border-start-0 text-muted"
+                                    @onclick="AlternarContrasena"
+                                    title="Mostrar u ocultar contraseña">
+                                <i class="bi @(MostrarContrasena ? "bi-eye-slash" : "bi-eye")"></i>
+                            </button>
+                        </div>
                     </div>
 
-                    <button type="submit" class="btn btn-success w-100">
-                        Entrar
+                    <button type="submit" class="btn login-btn-entrar w-100 d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        <span>Entrar</span>
                     </button>
                 </form>
             </div>
@@ -62,9 +77,6 @@
 </div>
 
 @code {
-    [SupplyParameterFromQuery(Name = "tipo")]
-    public string? TipoQuery { get; set; }
-
     [SupplyParameterFromQuery(Name = "error")]
     public string? Error { get; set; }
 
@@ -74,7 +86,7 @@
     [CascadingParameter]
     private Task<AuthenticationState>? AuthStateTask { get; set; }
 
-    private string TipoAcceso { get; set; } = "empleado";
+    private bool MostrarContrasena { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -90,17 +102,8 @@
         }
     }
 
-    protected override void OnParametersSet()
+    private void AlternarContrasena()
     {
-        if (!string.IsNullOrWhiteSpace(TipoQuery))
-        {
-            TipoAcceso = TipoQuery.ToLowerInvariant() == "gerente" ? "gerente" : "empleado";
-        }
-    }
-
-    private void SeleccionarTipo(string tipo)
-    {
-        TipoAcceso = tipo;
-        Error = null;
+        MostrarContrasena = !MostrarContrasena;
     }
 }

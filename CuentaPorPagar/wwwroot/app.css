@@ -1,31 +1,30 @@
 html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: clamp(13px, 0.78rem + 0.15vw, 16px);
+    overflow-x: hidden;
 }
 .FondoLogin {
-    background-image: url('/FondoLogin.png');
+    background-image: url('/FondoLogin-nexus.png');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     background-attachment: fixed;
     min-height: 100vh;
     width: 100%;
+    overflow-y: auto;
 }
 a, .btn-link {
-    color: #0F766E;
-}
-
-.btn-primary {
-    color: #fff;
-    background-color: #14B8A6;
-    border-color: #0D9488;
+    color: #008999;
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #14B8A6;
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #00bcd4;
 }
 
 .content {
     padding-top: 1.1rem;
+    min-width: 0;
+    max-width: 100%;
 }
 
 h1:focus {
@@ -33,7 +32,7 @@ h1:focus {
 }
 
 .valid.modified:not([type=checkbox]) {
-    outline: 1px solid #14B8A6;
+    outline: 1px solid #00bcd4;
 }
 
 .invalid {
@@ -65,4 +64,258 @@ h1:focus {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
+}
+
+.tabla-scroll {
+    max-height: 420px;
+    overflow-x: auto;
+    overflow-y: auto;
+}
+
+.table {
+    --bs-table-border-color: #e2e8f0;
+    width: 100%;
+    font-size: clamp(0.76rem, 0.72rem + 0.22vw, 0.92rem);
+}
+
+.table th,
+.table td {
+    vertical-align: middle;
+    padding: clamp(0.4rem, 0.35rem + 0.2vw, 0.65rem) clamp(0.5rem, 0.4rem + 0.25vw, 0.75rem);
+    line-height: 1.35;
+}
+
+.table thead th,
+.table-responsive .table td,
+.tabla-scroll .table td {
+    white-space: nowrap;
+}
+
+.table td .badge,
+.table td .btn,
+.table td .d-flex {
+    white-space: nowrap;
+}
+
+/* Paleta azul-cian completa del sistema (sin alterar badges de estado en tablas ni gráficos) */
+:root {
+    --bs-primary: #008999;
+    --bs-primary-rgb: 0, 137, 153;
+    --bs-link-color: #008999;
+    --bs-link-hover-color: #006c7a;
+    --bs-success: #008999;
+    --bs-success-rgb: 0, 137, 153;
+    --bs-success-text-emphasis: #005b66;
+    --bs-success-bg-subtle: #dff6fa;
+    --bs-success-border-subtle: #a5e4ee;
+}
+
+td .badge {
+    --bs-success: #198754;
+    --bs-success-rgb: 25, 135, 84;
+    --bs-success-text-emphasis: #0a3622;
+    --bs-success-bg-subtle: #d1e7dd;
+    --bs-success-border-subtle: #a3cfbb;
+}
+
+.btn-primary {
+    --bs-btn-bg: #008999;
+    --bs-btn-border-color: #007685;
+    --bs-btn-hover-bg: #007685;
+    --bs-btn-hover-border-color: #006370;
+    --bs-btn-active-bg: #006370;
+    --bs-btn-active-border-color: #005560;
+    color: #fff;
+    background-color: #008999;
+    border-color: #007685;
+}
+
+    .btn-primary:hover, .btn-primary:active {
+        background-color: #007685;
+        border-color: #006370;
+    }
+
+.btn-outline-primary {
+    --bs-btn-color: #008999;
+    --bs-btn-border-color: #008999;
+    --bs-btn-hover-bg: #008999;
+    --bs-btn-hover-border-color: #008999;
+    color: #008999;
+    border-color: #008999;
+}
+
+    .btn-outline-primary:hover {
+        background-color: #008999;
+        border-color: #008999;
+        color: #ffffff;
+    }
+
+.bg-primary:not(td .badge) {
+    background-color: #008999 !important;
+}
+
+.text-primary:not(td .badge) {
+    color: #008999 !important;
+}
+
+.btn-success {
+    --bs-btn-bg: #008999;
+    --bs-btn-border-color: #007685;
+    --bs-btn-hover-bg: #007685;
+    --bs-btn-hover-border-color: #006370;
+    --bs-btn-active-bg: #006370;
+    --bs-btn-active-border-color: #005560;
+    background-color: #008999;
+    border-color: #007685;
+    color: #ffffff;
+}
+
+    .btn-success:hover, .btn-success:active, .btn-success:focus-visible {
+        background-color: #007685;
+        border-color: #006370;
+        color: #ffffff;
+    }
+
+.btn-outline-success {
+    --bs-btn-color: #008999;
+    --bs-btn-border-color: #008999;
+    --bs-btn-hover-bg: #008999;
+    --bs-btn-hover-border-color: #008999;
+    color: #008999;
+    border-color: #008999;
+}
+
+    .btn-outline-success:hover {
+        background-color: #008999;
+        border-color: #008999;
+        color: #ffffff;
+    }
+
+.bg-success:not(td .badge) {
+    background-color: #008999 !important;
+}
+
+.text-success:not(td .badge) {
+    color: #008999 !important;
+}
+
+.bg-success-subtle:not(td .badge) {
+    background-color: #dff6fa !important;
+}
+
+.border-success-subtle:not(td .badge) {
+    border-color: #a5e4ee !important;
+}
+
+.table-success {
+    --bs-table-bg: #dff6fa;
+    --bs-table-color: #0f172a;
+    --bs-table-border-color: #bae8f0;
+    --bs-table-hover-bg: #cdeff5;
+}
+
+.table thead th {
+    background-color: #dff6fa;
+    color: #0f172a;
+    border-bottom: 1px solid #bae8f0;
+}
+
+.alert-success {
+    background-color: #dff6fa;
+    border-color: #a5e4ee;
+    color: #006c7a;
+}
+
+.alert-info {
+    background-color: #d2f4f9;
+    border-color: #7de0ee;
+    color: #0c5460;
+}
+
+.card {
+    border-color: #e2e8f0;
+}
+
+.card-header.bg-white {
+    border-bottom-color: #e2e8f0;
+}
+
+.login-wrapper {
+    max-width: 430px;
+    width: 100%;
+}
+
+.login-card {
+    border-radius: 1.25rem;
+    border: 0;
+    box-shadow: 0 18px 45px rgba(0, 75, 88, 0.14);
+}
+
+.login-icon-badge {
+    width: 56px;
+    height: 56px;
+    border-radius: 0.9rem;
+    background: linear-gradient(135deg, #00bcd4 0%, #007685 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 18px rgba(0, 137, 153, 0.25);
+}
+
+.login-input-group .input-group-text,
+.login-input-group .form-control,
+.login-input-group .btn {
+    background-color: #f8fafc;
+    border-color: #dbe4ea;
+}
+
+.login-input-group .form-control:focus {
+    background-color: #ffffff;
+    box-shadow: none;
+    border-color: #008999;
+}
+
+.login-btn-entrar {
+    background: linear-gradient(90deg, #007685 0%, #00bcd4 100%);
+    border: none;
+    color: #ffffff;
+    border-radius: 0.65rem;
+    font-weight: 600;
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+}
+
+    .login-btn-entrar:hover, .login-btn-entrar:active {
+        background: linear-gradient(90deg, #006370 0%, #009fb3 100%);
+        color: #ffffff;
+    }
+
+/* Responsividad global frente al zoom en todas las pantallas */
+.container,
+.container-fluid {
+    max-width: 100%;
+}
+
+.row > [class*="col-"] {
+    min-width: 0;
+}
+
+.card {
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+.card-header,
+.card-footer {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.form-control,
+.form-select,
+.input-group {
+    min-width: 0;
+}
+
+.apexcharts-canvas,
+.apexcharts-svg {
+    max-width: 100% !important;
 }

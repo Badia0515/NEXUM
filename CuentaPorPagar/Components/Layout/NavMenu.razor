@@ -1,17 +1,11 @@
 ﻿<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
-        <AuthorizeView>
-            <Authorized Context="auth">
-                <a class="navbar-brand" href="@(auth.User.IsInRole("Gerente") ? "/Reportes/General" : "/Reporte/empleado")">
-                    @(auth.User.IsInRole("Gerente") ? "Administrador" : "Empleado")
-                </a>
-            </Authorized>
-            <NotAuthorized>
-                <a class="navbar-brand" href="/login">Cuentas por Pagar</a>
-            </NotAuthorized>
-        </AuthorizeView>
+        <span class="navbar-brand d-flex align-items-center py-1">
+            <img src="/nexus-logo.png" alt="NEXUS - Sistema de Gestión de Cuentas por Pagar" class="nexus-nav-logo" />
+        </span>
     </div>
 </div>
+<hr class="border-secondary opacity-50 my-0 mx-3" />
 
 <input type="checkbox" title="Navigation menu" class="navbar-toggler" />
 
@@ -44,6 +38,18 @@
                 </div>
 
                 <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/Cierres/Index">
+                        <span class="bi bi-calendar2-range" aria-hidden="true"></span> Cierres de Período
+                    </NavLink>
+                </div>
+
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/Incidencias/Index">
+                        <span class="bi bi-exclamation-triangle" aria-hidden="true"></span> Incidencias
+                    </NavLink>
+                </div>
+
+                <div class="nav-item px-3">
                     <NavLink class="nav-link" href="/gerente/usuarios">
                         <span class="bi bi-people-fill" aria-hidden="true"></span> Usuarios y Roles
                     </NavLink>
@@ -59,6 +65,22 @@
                     </NavLink>
                 </div>
 
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="/Incidencias/Index">
+                        <span class="bi bi-exclamation-triangle" aria-hidden="true"></span> Incidencias
+                    </NavLink>
+                </div>
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="Gerente">
+            <Authorized>
+                <hr class="border-secondary opacity-50 my-2 mx-3" />
+            </Authorized>
+        </AuthorizeView>
+
+        <AuthorizeView Roles="Empleado,Gerente">
+            <Authorized>
                 <div class="nav-item px-3">
                     <NavLink class="nav-link" href="/Proveedor/Index">
                         <span class="bi bi-truck" aria-hidden="true"></span> Proveedores
@@ -89,21 +111,10 @@
     <nav class="nav flex-column px-3 py-2">
         <AuthorizeView>
             <Authorized Context="auth">
-                <div class="d-flex align-items-center gap-2 p-2 mb-2 border border-light border-opacity-25 rounded bg-white bg-opacity-10 shadow-sm w-100">
-                    <span class="badge rounded-circle bg-white bg-opacity-25 text-white p-2 d-inline-flex align-items-center justify-content-center flex-shrink-0 fw-bold">
-                        @(string.IsNullOrWhiteSpace(auth.User.Identity?.Name) ? "U" : auth.User.Identity.Name.Trim()[0].ToString().ToUpper())
-                    </span>
-
-                    <div class="d-flex flex-column flex-grow-1 overflow-hidden lh-sm">
-                        <span class="fw-semibold text-white small text-truncate">@auth.User.Identity?.Name</span>
-                        <small class="text-white-50">Rol: @(auth.User.IsInRole("Gerente") ? "Gerente" : "Empleado")</small>
-                    </div>
-                </div>
-
                 <form method="post" action="/auth/logout" class="m-0 w-100">
                     <AntiforgeryToken />
                     <button type="submit" class="btn btn-outline-danger btn-sm w-100 rounded py-2 fw-medium">
-                        Cerrar sesion
+                        <span class="bi bi-box-arrow-right me-1"></span>Cerrar sesion
                     </button>
                 </form>
             </Authorized>

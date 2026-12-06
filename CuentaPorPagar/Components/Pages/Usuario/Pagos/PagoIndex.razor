@@ -67,12 +67,12 @@
 
                 <div class="col-md-2 d-flex gap-2">
                     <button type="button" class="btn btn-success w-100 bi bi-search" @onclick="Filtro"></button>
-                    <button type="button" class="btn btn-outline-secondary w-100 bi bi-arrow-clockwise" @onclick="Restablecer"></button>
+                    <button type="button" class="btn btn-outline-secondary bi bi-arrow-clockwise" title="Restablecer" @onclick="Restablecer"></button>
                 </div>
             </div>
 
             @* Tabla de programación de pagos *@
-            <div class="table-responsive">
+            <div class="table-responsive tabla-scroll">
                 <table class="table table-hover align-middle">
                     <thead class="table-success">
                         <tr>
@@ -106,7 +106,7 @@
                                     <td class="fw-semibold">@(pago.Factura?.Proveedor?.Nombre ?? "--")</td>
                                     <td>@pago.FechaProgramada.ToString("dd/MM/yyyy")</td>
                                     <td>@pago.TipoPago</td>
-                                    <td class="fw-semibold">RD$ @pago.Monto.ToString("N2")</td>
+                                    <td class="fw-semibold">$ @pago.Monto.ToString("N2")</td>
                                     <td class="text-center">
                                         @if (pago.Estado == "Aprobada")
                                         {
@@ -168,7 +168,13 @@
         if (firstRender)
         {
             referenciaPagina = DotNetObjectReference.Create(this);
-            await JS.InvokeVoidAsync("notificacionesSignalR.registrar", referenciaPagina);
+            try
+            {
+                await JS.InvokeVoidAsync("notificacionesSignalR.registrar", referenciaPagina);
+            }
+            catch (JSDisconnectedException) { }
+            catch (InvalidOperationException) { }
+            catch (TaskCanceledException) { }
         }
     }
 

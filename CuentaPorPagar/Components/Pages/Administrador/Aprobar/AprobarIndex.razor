@@ -3,7 +3,6 @@
 @using System.Security.Claims
 @using CuentasPorPagar.Data.Contracts
 @using CuentasPorPagar.Hubs
-@using Microsoft.AspNetCore.Components.QuickGrid
 @using Microsoft.AspNetCore.SignalR
 @rendermode InteractiveServer
 @inject ProveedoresService proveedoresService
@@ -65,9 +64,7 @@
                     <button type="button" class="btn btn-success w-100 bi bi-funnel" @onclick="Filtro">
                         Filtrar
                     </button>
-                    <button type="button" class="btn btn-outline-secondary w-100 bi bi-arrow-clockwise" @onclick="Restablecer">
-                        Restablecer
-                    </button>
+                    <button type="button" class="btn btn-outline-secondary bi bi-arrow-clockwise" title="Restablecer" @onclick="Restablecer"></button>
                 </div>
             </div>
 
@@ -86,47 +83,61 @@
                         </div>
 
                         <div class="card-body">
-                            <div class="table-responsive">
-                                <QuickGrid Items="pagos.AsQueryable()" Class="table table-hover align-middle mb-0">
-                                    <TemplateColumn Title="No. Prog.">
-                                        <span class="fw-semibold">PP-@context.PagosId.ToString("D4")</span>
-                                    </TemplateColumn>
-                                    <TemplateColumn Title="No. Factura">
-                                        <span>F-@(context.Factura?.NumFactura.ToString("D4") ?? "0000")</span>
-                                    </TemplateColumn>
-                                    <TemplateColumn Title="Proveedor">
-                                        <span class="fw-semibold">@(context.Factura?.Proveedor?.Nombre ?? "--")</span>
-                                    </TemplateColumn>
-                                    <PropertyColumn Property="p => p.FechaProgramada" Title="Fecha de Pago" Format="dd/MM/yyyy"></PropertyColumn>
-                                    <TemplateColumn Title="Monto">
-                                        <span class="fw-semibold">RD$ @context.Monto.ToString("N2")</span>
-                                    </TemplateColumn>
-                                    <TemplateColumn Title="Estado">
-                                        @if (context.Estado == "Aprobada")
+                            <div class="table-responsive tabla-pagos-scroll">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-success sticky-top">
+                                        <tr>
+                                            <th>No. Prog.</th>
+                                            <th>No. Factura</th>
+                                            <th>Proveedor</th>
+                                            <th>Fecha de Pago</th>
+                                            <th>Monto</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in pagos)
                                         {
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-                                                <span class="bi bi-check-circle-fill me-1"></span>@context.Estado
-                                            </span>
+                                            <tr role="button"
+                                                class="@(pagoSeleccionado?.PagosId == item.PagosId ? "table-success" : "")"
+                                                @onclick="() => Seleccionar(item)">
+                                                <td>
+                                                    <span class="fw-semibold">PP-@item.PagosId.ToString("D4")</span>
+                                                </td>
+                                                <td>
+                                                    <span>F-@(item.Factura?.NumFactura.ToString("D4") ?? "0000")</span>
+                                                </td>
+                                                <td>
+                                                    <span class="fw-semibold">@(item.Factura?.Proveedor?.Nombre ?? "--")</span>
+                                                </td>
+                                                <td>@item.FechaProgramada.ToString("dd/MM/yyyy")</td>
+                                                <td>
+                                                    <span class="fw-semibold">$ @item.Monto.ToString("N2")</span>
+                                                </td>
+                                                <td>
+                                                    @if (item.Estado == "Aprobada")
+                                                    {
+                                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                                            <span class="bi bi-check-circle-fill me-1"></span>@item.Estado
+                                                        </span>
+                                                    }
+                                                    else if (item.Estado == "Rechazada")
+                                                    {
+                                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
+                                                            <span class="bi bi-x-circle-fill me-1"></span>@item.Estado
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
+                                                            <span class="bi bi-hourglass-split me-1"></span>@item.Estado
+                                                        </span>
+                                                    }
+                                                </td>
+                                            </tr>
                                         }
-                                        else if (context.Estado == "Rechazada")
-                                        {
-                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
-                                                <span class="bi bi-x-circle-fill me-1"></span>@context.Estado
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
-                                                <span class="bi bi-hourglass-split me-1"></span>@context.Estado
-                                            </span>
-                                        }
-                                    </TemplateColumn>
-                                    <TemplateColumn Title="">
-                                        <button type="button"
-                                                class="btn btn-outline-secondary btn-sm bi bi-chevron-right"
-                                                @onclick="() => Seleccionar(context)"></button>
-                                    </TemplateColumn>
-                                </QuickGrid>
+                                    </tbody>
+                                </table>
                             </div>
 
                             @if (pagos.Count == 0)
@@ -143,7 +154,8 @@
                 <div class="col-md-4">
                     <AprobarPicker PagoSeleccionado="pagoSeleccionado"
                                        OnAprobar="AprobarPago"
-                                       OnRechazar="RechazarPago" />
+                                       OnRechazar="RechazarPago"
+                                       OnRevertir="RevertirPago" />
                 </div>
             </div>
         </div>
@@ -161,7 +173,7 @@
     public int ProveedorId { get; set; }
     public DateOnly? FechaDesde { get; set; }
     public DateOnly? FechaHasta { get; set; }
-    public string FiltroEstado { get; set; } = "Por Aprobar";
+    public string FiltroEstado { get; set; } = "Todos";
     public int cantidadPorAprobar { get; set; }
     private DotNetObjectReference<AprobarIndex>? referenciaPagina;
 
@@ -170,7 +182,13 @@
         if (firstRender)
         {
             referenciaPagina = DotNetObjectReference.Create(this);
-            await JS.InvokeVoidAsync("notificacionesSignalR.registrar", referenciaPagina);
+            try
+            {
+                await JS.InvokeVoidAsync("notificacionesSignalR.registrar", referenciaPagina);
+            }
+            catch (JSDisconnectedException) { }
+            catch (InvalidOperationException) { }
+            catch (TaskCanceledException) { }
         }
     }
 
@@ -251,7 +269,7 @@
         ProveedorId = 0;
         FechaDesde = null;
         FechaHasta = null;
-        FiltroEstado = "Por Aprobar";
+        FiltroEstado = "Todos";
 
         await Filtro();
     }
@@ -284,9 +302,10 @@
                     EstadoPago: "Aprobada",
                     EstadoFactura: "Pagada",
                     Monto: pagoActual.Monto,
-                    Mensaje: $"El pago PP-{pagoActual.PagosId:D4} (Factura #{pagoActual.Factura?.NumFactura ?? 0}) por RD$ {pagoActual.Monto:N2} fue APROBADO.",
+                    Mensaje: $"El pago PP-{pagoActual.PagosId:D4} (Factura #{pagoActual.Factura?.NumFactura ?? 0}) por $ {pagoActual.Monto:N2} fue APROBADO.",
                     DestinatarioRol: "Empleado",
-                    EnviadoEn: DateTimeOffset.UtcNow);
+                    EnviadoEn: DateTimeOffset.UtcNow,
+                    UrlDestino: "/Pagos/Index");
 
                 NotificacionHub.GuardarPendiente(notificacion);
                 await hubContext.Clients.Group("Empleado").SendAsync("RecibirNotificacion", notificacion);
@@ -312,9 +331,39 @@
                     EstadoPago: "Rechazada",
                     EstadoFactura: pagoActual.Factura?.Estado ?? "Pendiente",
                     Monto: pagoActual.Monto,
-                    Mensaje: $"El pago PP-{pagoActual.PagosId:D4} (Factura #{pagoActual.Factura?.NumFactura ?? 0}) por RD$ {pagoActual.Monto:N2} fue RECHAZADO.",
+                    Mensaje: $"El pago PP-{pagoActual.PagosId:D4} (Factura #{pagoActual.Factura?.NumFactura ?? 0}) por $ {pagoActual.Monto:N2} fue RECHAZADO.",
                     DestinatarioRol: "Empleado",
-                    EnviadoEn: DateTimeOffset.UtcNow);
+                    EnviadoEn: DateTimeOffset.UtcNow,
+                    UrlDestino: "/Pagos/Index");
+
+                NotificacionHub.GuardarPendiente(notificacion);
+                await hubContext.Clients.Group("Empleado").SendAsync("RecibirNotificacion", notificacion);
+            }
+
+            await Filtro();
+        }
+    }
+
+    public async Task RevertirPago(int pagosId)
+    {
+        var pagoActual = pagos.FirstOrDefault(p => p.PagosId == pagosId);
+        var usuarioId = await ObtenerUsuarioIdActual();
+        var result = await pagosService.CambiarEstado(pagosId, "Por Aprobar", usuarioId);
+        if (result)
+        {
+            if (pagoActual != null)
+            {
+                var notificacion = new PagoNotificacion(
+                    PagoId: pagoActual.PagosId,
+                    FacturaId: pagoActual.FacturaId,
+                    NumFactura: pagoActual.Factura?.NumFactura ?? 0,
+                    EstadoPago: "Por Aprobar",
+                    EstadoFactura: "Pendiente",
+                    Monto: pagoActual.Monto,
+                    Mensaje: $"El pago PP-{pagoActual.PagosId:D4} (Factura #{pagoActual.Factura?.NumFactura ?? 0}) por $ {pagoActual.Monto:N2} fue retornado a Por Aprobar.",
+                    DestinatarioRol: "Empleado",
+                    EnviadoEn: DateTimeOffset.UtcNow,
+                    UrlDestino: "/Pagos/Index");
 
                 NotificacionHub.GuardarPendiente(notificacion);
                 await hubContext.Clients.Group("Empleado").SendAsync("RecibirNotificacion", notificacion);

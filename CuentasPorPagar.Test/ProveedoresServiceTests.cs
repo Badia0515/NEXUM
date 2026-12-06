@@ -133,10 +133,19 @@ public class ProveedoresServiceTests
     public async Task Eliminar_ProveedorExistente_RetornaSuccess()
     {
         // Arrange
-        await _factory.SeedBaseAsync();
+        var proveedor = new Proveedores
+        {
+            Nombre = "Proveedor Sin Facturas",
+            Rnc = "101-99999-9",
+            Telefono = "809-999-9999",
+            Direccion = "Calle Libre #9",
+            Balance = 0,
+            Estado = true
+        };
+        await _service.Guardar(proveedor);
 
         // Act
-        var result = await _service.Eliminar(1);
+        var result = await _service.Eliminar(proveedor.ProveedorId);
 
         // Assert
         Assert.True(result.IsSuccess);

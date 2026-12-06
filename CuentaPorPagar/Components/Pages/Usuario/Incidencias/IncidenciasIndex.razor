@@ -1,0 +1,635 @@
+@page "/Incidencias/Index"
+@attribute [Authorize(Roles = "Empleado,Gerente")]
+@using System.Security.Claims
+@using CuentasPorPagar.Data.Contracts
+@using CuentasPorPagar.Hubs
+@using Microsoft.AspNetCore.SignalR
+@rendermode InteractiveServer
+@inject IncidenciaService incidenciaService
+@inject NavigationManager navigationManager
+@inject IHubContext<NotificacionHub> hubContext
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<PageTitle>Incidencias</PageTitle>
+
+<div class="container mt-4">
+    <div class="card shadow-lg">
+        @* Encabezado principal *@
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-success text-white rounded p-2 d-flex align-items-center justify-content-center">
+                    <label class="bi bi-exclamation-triangle fs-4 mb-0"></label>
+                </div>
+                <div>
+                    <h5 class="card-title mb-0">
+                        @(EsGerente ? "Supervision de Incidencias" : "Correccion de Incidencias")
+                    </h5>
+                    <span class="text-muted">
+                        @(EsGerente
+                            ? "Crea reportes, asigna empleados y revisa las correcciones realizadas"
+                            : "Recibe reportes asignados, corrige las facturas y responde al gerente")
+                    </span>
+                </div>
+            </div>
+
+            @if (EsGerente)
+            {
+                <button type="button" class="btn btn-success d-flex align-items-center gap-2" @onclick="Crear">
+                    <span class="bi bi-plus-circle"></span>
+                    <span>Nueva Incidencia</span>
+                </button>
+            }
+        </div>
+
+        <div class="card-body">
+            @* Barra de filtros *@
+            <div class="row g-3 align-items-end mb-4">
+                <div class="col-md-2">
+                    <label class="form-label mb-1"><strong>Filtrar por:</strong></label>
+                    <InputSelect class="form-select" @bind-Value="Filtrar">
+                        <option value="TipoIncidencia">Tipo de Incidencia</option>
+                        <option value="Empleado">Empleado Asignado</option>
+                        <option value="Usuario">Reportado por</option>
+                        <option value="Descripcion">Descripcion</option>
+                    </InputSelect>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label mb-1"><strong>Busqueda:</strong></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white bi bi-search text-muted"></span>
+                        <input type="text"
+                               class="form-control"
+                               placeholder="Escriba para buscar..."
+                               @bind="ValorFiltro" />
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label mb-1"><strong>Desde:</strong></label>
+                    <InputDate class="form-control" @bind-Value="FechaDesde" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label mb-1"><strong>Hasta:</strong></label>
+                    <InputDate class="form-control" @bind-Value="FechaHasta" />
+                </div>
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="button" class="btn btn-success w-100 bi bi-funnel" @onclick="Filtro">
+                        Filtrar
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary bi bi-arrow-clockwise" @onclick="Restablecer"></button>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(MensajeError))
+            {
+                <div class="alert alert-danger py-2 small">@MensajeError</div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(MensajeExito))
+            {
+                <div class="alert alert-success py-2 small">@MensajeExito</div>
+            }
+
+            <div class="row">
+                @* Tabla izquierda *@
+                <div class="col-lg-7 mb-3">
+                    <div class="table-responsive tabla-scroll">
+                        <table class="table table-bordered table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>@(EsGerente ? "Empleado Asignado" : "Reportado por")</th>
+                                    <th>Tipo de Incidencia</th>
+                                    <th>Fecha</th>
+                                    <th>Revision</th>
+                                    @if (EsGerente)
+                                    {
+                                        <th class="text-center">Opciones</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (!ListaIncidencias.Any())
+                                {
+                                    <tr>
+                                        <td colspan="@(EsGerente ? 6 : 5)" class="text-center text-muted py-4">
+                                            No hay incidencias registradas para mostrar.
+                                        </td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @foreach (var item in ListaIncidencias)
+                                    {
+                                        var seleccionado = IncidenciaSeleccionada?.IncidenciaId == item.IncidenciaId;
+                                        <tr class="@(seleccionado ? "table-success" : "")"
+                                            role="button"
+                                            @onclick="() => SeleccionarIncidencia(item)">
+                                            <td><strong>@item.IncidenciaId.ToString("D3")</strong></td>
+                                            <td>
+                                                @if (EsGerente)
+                                                {
+                                                    @(item.EmpleadoAsignado != null ? $"{item.EmpleadoAsignado.Nombre} {item.EmpleadoAsignado.Apellido}".Trim() : "--")
+                                                }
+                                                else
+                                                {
+                                                    @(item.Usuario != null ? $"{item.Usuario.Nombre} {item.Usuario.Apellido}".Trim() : "--")
+                                                }
+                                            </td>
+                                            <td>@item.TipoIncidencia</td>
+                                            <td>@item.FechaRegistro.ToString("dd/MM/yyyy")</td>
+                                            <td>
+                                                @if (item.EstadoRevision == "Revisada")
+                                                {
+                                                    <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Revisada</span>
+                                                }
+                                                else if (item.EstadoRevision == "Corregida")
+                                                {
+                                                    <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-2 py-1">Respondida</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">Pendiente</span>
+                                                }
+                                            </td>
+                                            @if (EsGerente)
+                                            {
+                                                <td class="text-center" @onclick:stopPropagation="true">
+                                                    <div class="d-flex justify-content-center gap-2">
+                                                        <button type="button"
+                                                                class="btn btn-outline-primary btn-sm bi bi-pencil"
+                                                                title="Editar"
+                                                                @onclick="(() => Editar(item.IncidenciaId))"></button>
+                                                        <button type="button"
+                                                                class="btn btn-outline-danger btn-sm bi bi-trash"
+                                                                title="Eliminar"
+                                                                data-bs-toggle="modal"
+                                                                data-bs-target="#modalEliminarIncidencia"
+                                                                @onclick="(() => SolicitarEliminar(item.IncidenciaId))"></button>
+                                                    </div>
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                @* Detalle / Supervisión o Corrección derecho *@
+                <div class="col-lg-5 mb-3">
+                    <div class="card shadow-sm h-100 bg-light">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">
+                                <i class="bi bi-info-circle text-success me-2"></i>Detalle de la Incidencia
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            @if (IncidenciaSeleccionada == null)
+                            {
+                                <div class="text-center text-muted py-5">
+                                    Selecciona una incidencia de la tabla para ver su detalle.
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-success">
+                                        <i class="bi bi-hash me-1"></i><strong>ID:</strong>
+                                    </span>
+                                    <span>@IncidenciaSeleccionada.IncidenciaId.ToString("D3")</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-success">
+                                        <i class="bi bi-person-badge me-1"></i><strong>Reportado por:</strong>
+                                    </span>
+                                    <span>@(IncidenciaSeleccionada.Usuario != null ? $"{IncidenciaSeleccionada.Usuario.Nombre} {IncidenciaSeleccionada.Usuario.Apellido}".Trim() : "--")</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-success">
+                                        <i class="bi bi-person-check me-1"></i><strong>Empleado Asignado:</strong>
+                                    </span>
+                                    <span>@(IncidenciaSeleccionada.EmpleadoAsignado != null ? $"{IncidenciaSeleccionada.EmpleadoAsignado.Nombre} {IncidenciaSeleccionada.EmpleadoAsignado.Apellido}".Trim() : "--")</span>
+                                </div>
+
+                                @if (IncidenciaSeleccionada.Factura != null)
+                                {
+                                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                        <span class="text-success">
+                                            <i class="bi bi-receipt me-1"></i><strong>Factura:</strong>
+                                        </span>
+                                        <span>F-@IncidenciaSeleccionada.Factura.NumFactura</span>
+                                    </div>
+                                }
+
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-success">
+                                        <i class="bi bi-tag me-1"></i><strong>Tipo:</strong>
+                                    </span>
+                                    <span>@IncidenciaSeleccionada.TipoIncidencia</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-success">
+                                        <i class="bi bi-calendar-event me-1"></i><strong>Fecha de Registro:</strong>
+                                    </span>
+                                    <span>@IncidenciaSeleccionada.FechaRegistro.ToString("dd/MM/yyyy")</span>
+                                </div>
+
+                                <div class="pt-2 pb-2 border-bottom">
+                                    <span class="text-success d-block mb-1">
+                                        <i class="bi bi-card-text me-1"></i><strong>Descripcion:</strong>
+                                    </span>
+                                    <div class="border rounded bg-white p-2 text-muted small">
+                                        @IncidenciaSeleccionada.Descripcion
+                                    </div>
+                                </div>
+
+                                <div class="pt-2 pb-2 border-bottom">
+                                    <span class="text-success d-block mb-1">
+                                        <i class="bi bi-chat-left-text me-1"></i><strong>Observaciones:</strong>
+                                    </span>
+                                    <div class="border rounded bg-white p-2 text-muted small">
+                                        @IncidenciaSeleccionada.Observaciones
+                                    </div>
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(IncidenciaSeleccionada.RespuestaEmpleado))
+                                {
+                                    <div class="pt-2 pb-2 border-bottom">
+                                        <span class="text-success d-block mb-1">
+                                            <i class="bi bi-reply me-1"></i><strong>Respuesta del Empleado (@IncidenciaSeleccionada.FechaRespuesta?.ToString("dd/MM/yyyy")):</strong>
+                                        </span>
+                                        <div class="border rounded bg-white p-2 text-dark small">
+                                            @IncidenciaSeleccionada.RespuestaEmpleado
+                                        </div>
+                                    </div>
+                                }
+
+                                @* Acciones según rol *@
+                                @if (EsGerente)
+                                {
+                                    @if (IncidenciaSeleccionada.EstadoRevision == "Corregida")
+                                    {
+                                        <div class="d-flex gap-2 mt-3">
+                                            <button type="button" class="btn btn-success btn-sm flex-fill" @onclick='() => CambiarRevision("Revisada")'>
+                                                <i class="bi bi-check-circle me-1"></i>Aprobar Revision
+                                            </button>
+                                            <button type="button" class="btn btn-outline-warning btn-sm flex-fill" @onclick='() => CambiarRevision("Pendiente")'>
+                                                <i class="bi bi-arrow-counterclockwise me-1"></i>Devolver
+                                            </button>
+                                        </div>
+                                    }
+                                }
+                                else if (IncidenciaSeleccionada.EstadoRevision == "Pendiente")
+                                {
+                                    <div class="mt-3">
+                                        @if (IncidenciaSeleccionada.FacturasId.HasValue)
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-outline-primary btn-sm w-100 mb-2"
+                                                    @onclick="() => IrACorregirFactura(IncidenciaSeleccionada.FacturasId.Value)">
+                                                <i class="bi bi-pencil-square me-1"></i>Corregir Factura F-@(IncidenciaSeleccionada.Factura?.NumFactura)
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-outline-primary btn-sm w-100 mb-2"
+                                                    @onclick='() => navigationManager.NavigateTo("/Facturas/Index")'>
+                                                <i class="bi bi-receipt me-1"></i>Ir a Facturas
+                                            </button>
+                                        }
+
+                                        <label class="form-label small fw-bold mb-1">Respuesta al Gerente:</label>
+                                        <InputTextArea class="form-control form-control-sm mb-2"
+                                                       rows="3"
+                                                       placeholder="Describe la correccion realizada..."
+                                                       @bind-Value="RespuestaTexto" />
+                                        <button type="button"
+                                                class="btn btn-success btn-sm w-100"
+                                                @onclick="EnviarRespuestaEmpleado">
+                                            <i class="bi bi-send me-1"></i>Enviar Respuesta
+                                        </button>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* Barra inferior de resumen *@
+            <div class="alert alert-success d-flex align-items-center gap-2 mb-0 mt-2">
+                <label class="bi bi-layers mb-0">
+                    <strong> Total de incidencias: @ListaIncidencias.Count</strong>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Modal de confirmacion de eliminacion *@
+<div class="modal" id="modalEliminarIncidencia" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminacion</h5>
+            </div>
+
+            <div class="modal-body">
+                <p>Estas seguro de que deseas eliminar la incidencia <strong>#@IncidenciaIdAEliminar?.ToString("D3")</strong>?</p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-danger"
+                        data-bs-dismiss="modal"
+                        @onclick="ConfirmarEliminar">
+                    Confirmar
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthStateTask { get; set; }
+
+    public List<Incidencia> ListaIncidencias { get; set; } = new();
+    public Incidencia? IncidenciaSeleccionada { get; set; }
+    public string Filtrar { get; set; } = "TipoIncidencia";
+    public string ValorFiltro { get; set; } = string.Empty;
+    public DateOnly? FechaDesde { get; set; }
+    public DateOnly? FechaHasta { get; set; }
+
+    private bool EsGerente { get; set; }
+    private int UsuarioActualId { get; set; }
+    private string RespuestaTexto { get; set; } = string.Empty;
+    private string? MensajeError { get; set; }
+    private string? MensajeExito { get; set; }
+    private int? IncidenciaIdAEliminar { get; set; }
+    private DotNetObjectReference<IncidenciasIndex>? referenciaPagina;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            referenciaPagina = DotNetObjectReference.Create(this);
+            try
+            {
+                await JS.InvokeVoidAsync("notificacionesSignalR.registrar", referenciaPagina);
+            }
+            catch (JSDisconnectedException) { }
+            catch (InvalidOperationException) { }
+            catch (TaskCanceledException) { }
+        }
+    }
+
+    [JSInvokable]
+    public async Task SincronizarEstadoAsync()
+    {
+        await InvokeAsync(async () =>
+        {
+            await Filtro();
+            StateHasChanged();
+        });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (referenciaPagina != null)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("notificacionesSignalR.desregistrar");
+            }
+            catch (JSDisconnectedException) { }
+            catch (InvalidOperationException) { }
+            referenciaPagina.Dispose();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthStateTask != null)
+        {
+            var auth = await AuthStateTask;
+            EsGerente = auth.User.IsInRole("Gerente");
+            var idClaim = auth.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            int.TryParse(idClaim, out int uid);
+            UsuarioActualId = uid;
+        }
+
+        await CargarLista();
+    }
+
+    private async Task CargarLista()
+    {
+        var result = EsGerente
+            ? await incidenciaService.GetList(i => true)
+            : await incidenciaService.GetList(i => i.EmpleadoAsignadoId == UsuarioActualId);
+
+        if (result.IsSuccess && result.Value != null)
+        {
+            ListaIncidencias = result.Value;
+        }
+    }
+
+    private void SeleccionarIncidencia(Incidencia incidencia)
+    {
+        IncidenciaSeleccionada = incidencia;
+        RespuestaTexto = incidencia.RespuestaEmpleado ?? string.Empty;
+        MensajeError = null;
+        MensajeExito = null;
+    }
+
+    public async Task Filtro()
+    {
+        var result = EsGerente
+            ? await incidenciaService.GetList(i => true)
+            : await incidenciaService.GetList(i => i.EmpleadoAsignadoId == UsuarioActualId);
+
+        if (!result.IsSuccess || result.Value == null)
+        {
+            return;
+        }
+
+        var filtrados = result.Value.AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(ValorFiltro))
+        {
+            var texto = ValorFiltro.Trim().ToLower();
+            filtrados = Filtrar switch
+            {
+                "TipoIncidencia" => filtrados.Where(i => i.TipoIncidencia.ToLower().Contains(texto)),
+                "Empleado" => filtrados.Where(i => i.EmpleadoAsignado != null && $"{i.EmpleadoAsignado.Nombre} {i.EmpleadoAsignado.Apellido}".ToLower().Contains(texto)),
+                "Usuario" => filtrados.Where(i => i.Usuario != null && $"{i.Usuario.Nombre} {i.Usuario.Apellido}".ToLower().Contains(texto)),
+                "Descripcion" => filtrados.Where(i => i.Descripcion.ToLower().Contains(texto)),
+                _ => filtrados
+            };
+        }
+
+        if (FechaDesde.HasValue)
+        {
+            filtrados = filtrados.Where(i => i.FechaRegistro >= FechaDesde.Value);
+        }
+
+        if (FechaHasta.HasValue)
+        {
+            filtrados = filtrados.Where(i => i.FechaRegistro <= FechaHasta.Value);
+        }
+
+        ListaIncidencias = filtrados.ToList();
+        if (IncidenciaSeleccionada != null)
+        {
+            IncidenciaSeleccionada = ListaIncidencias.FirstOrDefault(i => i.IncidenciaId == IncidenciaSeleccionada.IncidenciaId);
+        }
+    }
+
+    public async Task Restablecer()
+    {
+        Filtrar = "TipoIncidencia";
+        ValorFiltro = string.Empty;
+        FechaDesde = null;
+        FechaHasta = null;
+        MensajeError = null;
+        MensajeExito = null;
+        IncidenciaSeleccionada = null;
+        RespuestaTexto = string.Empty;
+        await CargarLista();
+    }
+
+    private void Crear()
+    {
+        navigationManager.NavigateTo("/Incidencias/Create");
+    }
+
+    private void Editar(int id)
+    {
+        navigationManager.NavigateTo($"/Incidencias/Edit/{id}");
+    }
+
+    private void IrACorregirFactura(int facturaId)
+    {
+        navigationManager.NavigateTo($"/Facturas/Editar/{facturaId}");
+    }
+
+    private async Task EnviarRespuestaEmpleado()
+    {
+        if (IncidenciaSeleccionada == null)
+        {
+            return;
+        }
+
+        MensajeError = null;
+        MensajeExito = null;
+        var res = await incidenciaService.ResponderEmpleado(IncidenciaSeleccionada.IncidenciaId, RespuestaTexto);
+        if (!res.IsSuccess)
+        {
+            MensajeError = res.Error.Description ?? "No se pudo enviar la respuesta.";
+            return;
+        }
+
+        var notificacion = new PagoNotificacion(
+            PagoId: IncidenciaSeleccionada.IncidenciaId,
+            FacturaId: IncidenciaSeleccionada.FacturasId ?? 0,
+            NumFactura: IncidenciaSeleccionada.Factura?.NumFactura ?? 0,
+            EstadoPago: "Corregida",
+            EstadoFactura: "Incidencia",
+            Monto: 0,
+            Mensaje: $"El empleado respondio la incidencia #{IncidenciaSeleccionada.IncidenciaId:D3} ({IncidenciaSeleccionada.TipoIncidencia}).",
+            DestinatarioRol: "Gerente",
+            EnviadoEn: DateTimeOffset.UtcNow,
+            UrlDestino: "/Incidencias/Index");
+
+        NotificacionHub.GuardarPendiente(notificacion);
+        await hubContext.Clients.Group("Gerente").SendAsync("RecibirNotificacion", notificacion);
+
+        MensajeExito = "Respuesta enviada al gerente correctamente.";
+        await Filtro();
+    }
+
+    private async Task CambiarRevision(string nuevoEstado)
+    {
+        if (!EsGerente || IncidenciaSeleccionada == null)
+        {
+            return;
+        }
+
+        MensajeError = null;
+        MensajeExito = null;
+        var res = await incidenciaService.CambiarEstadoRevision(IncidenciaSeleccionada.IncidenciaId, nuevoEstado);
+        if (!res.IsSuccess)
+        {
+            MensajeError = res.Error.Description ?? "No se pudo actualizar la revision.";
+            return;
+        }
+
+        var notificacion = new PagoNotificacion(
+            PagoId: IncidenciaSeleccionada.IncidenciaId,
+            FacturaId: IncidenciaSeleccionada.FacturasId ?? 0,
+            NumFactura: IncidenciaSeleccionada.Factura?.NumFactura ?? 0,
+            EstadoPago: nuevoEstado == "Revisada" ? "Aprobada" : "Rechazada",
+            EstadoFactura: "Incidencia",
+            Monto: 0,
+            Mensaje: $"La incidencia #{IncidenciaSeleccionada.IncidenciaId:D3} fue marcada como {nuevoEstado}.",
+            DestinatarioRol: "Empleado",
+            EnviadoEn: DateTimeOffset.UtcNow,
+            UrlDestino: "/Incidencias/Index");
+
+        NotificacionHub.GuardarPendiente(notificacion);
+        await hubContext.Clients.Group("Empleado").SendAsync("RecibirNotificacion", notificacion);
+
+        MensajeExito = $"Incidencia marcada como {nuevoEstado}.";
+        await Filtro();
+    }
+
+    private void SolicitarEliminar(int id)
+    {
+        if (!EsGerente)
+        {
+            return;
+        }
+
+        IncidenciaIdAEliminar = id;
+    }
+
+    private async Task ConfirmarEliminar()
+    {
+        if (!EsGerente || !IncidenciaIdAEliminar.HasValue)
+        {
+            return;
+        }
+
+        var id = IncidenciaIdAEliminar.Value;
+        IncidenciaIdAEliminar = null;
+        MensajeError = null;
+        MensajeExito = null;
+
+        var res = await incidenciaService.Eliminar(id);
+        if (!res.IsSuccess)
+        {
+            MensajeError = res.Error.Description ?? "No se pudo eliminar la incidencia.";
+            return;
+        }
+
+        if (IncidenciaSeleccionada?.IncidenciaId == id)
+        {
+            IncidenciaSeleccionada = null;
+        }
+
+        await Filtro();
+    }
+}

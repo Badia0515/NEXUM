@@ -119,11 +119,14 @@
         const esAprobado = notificacion.estadoPago === "Aprobada";
         const claseTipo = esRechazo ? "alert-danger" : (esAprobado ? "alert-success" : "alert-info");
 
+        const urlDestino = notificacion.urlDestino || (notificacion.destinatarioRol === "Gerente" ? "/Pagos/Aprobar" : "/Pagos/Index");
+
         alerta.className = `alert ${claseTipo} alert-dismissible shadow border mb-2`;
-        alerta.setAttribute("role", "alert");
+        alerta.setAttribute("role", "button");
         alerta.setAttribute("data-notificacion-id", id);
         alerta.setAttribute("data-pago-id", String(notificacion.pagoId));
         alerta.setAttribute("data-estado-pago", String(notificacion.estadoPago));
+        alerta.setAttribute("data-url-destino", urlDestino);
 
         const titulo = document.createElement("div");
         titulo.className = "fw-bold mb-1";
@@ -138,7 +141,9 @@
         const hora = notificacion.enviadoEn
             ? new Date(notificacion.enviadoEn).toLocaleTimeString()
             : "";
-        detalle.textContent = `Pago: ${notificacion.estadoPago} | Factura: ${notificacion.estadoFactura}${hora ? " | " + hora : ""}`;
+        detalle.textContent = notificacion.estadoFactura === "Incidencia"
+            ? `Incidencia: ${notificacion.estadoPago}${hora ? " | " + hora : ""}`
+            : `Pago: ${notificacion.estadoPago} | Factura: ${notificacion.estadoFactura}${hora ? " | " + hora : ""}`;
 
         const botonCerrar = document.createElement("button");
         botonCerrar.type = "button";
@@ -155,19 +160,34 @@
 
     document.addEventListener("click", (e) => {
         const boton = e.target.closest("#notificaciones-contenedor .btn-close");
-        if (!boton) {
+        if (boton) {
+            e.preventDefault();
+            e.stopPropagation();
+            const alerta = boton.closest("[data-notificacion-id]");
+            if (!alerta) {
+                return;
+            }
+            const id = alerta.getAttribute("data-notificacion-id");
+            const pagoId = Number(alerta.getAttribute("data-pago-id") || 0);
+            const estadoPago = alerta.getAttribute("data-estado-pago") || "";
+            alerta.remove();
+            eliminarNotificacionGuardada({ pagoId, estadoPago }, id);
             return;
         }
-        e.preventDefault();
-        const alerta = boton.closest("[data-notificacion-id]");
-        if (!alerta) {
+
+        const alertaClick = e.target.closest("#notificaciones-contenedor [data-notificacion-id]");
+        if (!alertaClick) {
             return;
         }
-        const id = alerta.getAttribute("data-notificacion-id");
-        const pagoId = Number(alerta.getAttribute("data-pago-id") || 0);
-        const estadoPago = alerta.getAttribute("data-estado-pago") || "";
-        alerta.remove();
-        eliminarNotificacionGuardada({ pagoId, estadoPago }, id);
+
+        const urlDestino = alertaClick.getAttribute("data-url-destino");
+        if (urlDestino) {
+            if (window.Blazor && typeof window.Blazor.navigateTo === "function") {
+                window.Blazor.navigateTo(urlDestino);
+            } else {
+                window.location.href = urlDestino;
+            }
+        }
     });
 
     function cargarGuardadas() {

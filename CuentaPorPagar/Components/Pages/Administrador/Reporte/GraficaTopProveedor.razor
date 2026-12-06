@@ -15,7 +15,8 @@
                              Name="Total Facturado"
                              XValue="@(e => e.Proveedor != null ? e.Proveedor.Nombre : "Sin Proveedor")"
                              YAggregate="@(e => e.Sum(f => (decimal)f.Detalles.Sum(d => d.Cantidad * d.Precio)))"
-                             OrderByDescending="e => e.Y" />
+                             OrderByDescending="e => e.Y"
+                             Color="#00bcd4" />
         </ApexChart>
     </div>
 </div>
@@ -26,11 +27,82 @@
 
     private ApexChartOptions<Facturas> options = new ApexChartOptions<Facturas>
     {
+        Chart = new Chart
+        {
+            RedrawOnParentResize = true,
+            RedrawOnWindowResize = true
+        },
+        Grid = new Grid
+        {
+            Padding = new Padding
+            {
+                Right = 22
+            }
+        },
+        DataLabels = new DataLabels
+        {
+            Enabled = false
+        },
         PlotOptions = new PlotOptions
         {
             Bar = new PlotOptionsBar
             {
                 Horizontal = true
+            }
+        },
+        Yaxis = new List<YAxis>
+        {
+            new YAxis
+            {
+                Labels = new YAxisLabels
+                {
+                    MaxWidth = 110,
+                    Style = new AxisLabelStyle
+                    {
+                        FontSize = "11px"
+                    }
+                }
+            }
+        },
+        Xaxis = new XAxis
+        {
+            TickAmount = 2,
+            Labels = new XAxisLabels
+            {
+                HideOverlappingLabels = true,
+                Trim = true,
+                Style = new AxisLabelStyle
+                {
+                    FontSize = "11px"
+                },
+                Formatter = @"function (val) {
+                    var n = Number(val);
+                    if (isNaN(n)) return val;
+                    if (n >= 1000) return '$' + (n / 1000).toFixed(0) + 'k';
+                    return '$' + n;
+                }"
+            }
+        },
+        Responsive = new List<Responsive<Facturas>>
+        {
+            new Responsive<Facturas>
+            {
+                Breakpoint = 1280,
+                Options = new ApexChartOptions<Facturas>
+                {
+                    Xaxis = new XAxis
+                    {
+                        TickAmount = 2,
+                        Labels = new XAxisLabels
+                        {
+                            HideOverlappingLabels = true,
+                            Style = new AxisLabelStyle
+                            {
+                                FontSize = "10px"
+                            }
+                        }
+                    }
+                }
             }
         }
     };

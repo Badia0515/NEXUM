@@ -139,7 +139,7 @@
                                     <span class="text-success">
                                         <i class="bi bi-coin me-1"></i><strong>Monto Factura:</strong>
                                     </span>
-                                    <span class="fw-bold text-success">RD$ @MontoFacturaSeleccionada.ToString("N2")</span>
+                                    <span class="fw-bold text-success">$ @MontoFacturaSeleccionada.ToString("N2")</span>
                                 </div>
                             </div>
                         </div>
@@ -220,7 +220,7 @@
 
         if (Devolucion.Monto > MontoFacturaSeleccionada)
         {
-            Error = $"El monto a devolver (RD$ {Devolucion.Monto:N2}) no puede superar el monto de la factura (RD$ {MontoFacturaSeleccionada:N2}).";
+            Error = $"El monto a devolver ($ {Devolucion.Monto:N2}) no puede superar el monto de la factura ($ {MontoFacturaSeleccionada:N2}).";
             return;
         }
 

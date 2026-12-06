@@ -6,12 +6,12 @@
     </div>
 
     <div class="card-body">
-        <ApexChart TItem="Facturas" Title="">
+        <ApexChart @key="Facturas.Count" TItem="Facturas" Title="" Options="options">
             <ApexPointSeries TItem="Facturas"
                              Items="Facturas"
                              SeriesType="SeriesType.Donut"
                              Name="Facturas"
-                             XValue="@(e => e.Estado)"
+                             XValue="@(e => string.IsNullOrWhiteSpace(e.Estado) ? "Pendiente" : e.Estado)"
                              YAggregate="@(e => e.Count())"
                              OrderByDescending="e => e.Y" />
         </ApexChart>
@@ -21,4 +21,29 @@
 @code {
     [Parameter]
     public List<Facturas> Facturas { get; set; } = new List<Facturas>();
+
+    private ApexChartOptions<Facturas> options = new()
+    {
+        Legend = new Legend
+        {
+            Position = LegendPosition.Bottom
+        }
+    };
+
+    protected override void OnParametersSet()
+    {
+        options.Colors = Facturas
+            .GroupBy(e => string.IsNullOrWhiteSpace(e.Estado) ? "Pendiente" : e.Estado)
+            .OrderByDescending(g => g.Count())
+            .Select(g => ObtenerColorEstado(g.Key))
+            .ToList();
+    }
+
+    private static string ObtenerColorEstado(string estado) => estado.Trim().ToLowerInvariant() switch
+    {
+        "pagada" or "pagado" => "#008999",
+        "pendiente" or "por aprobar" => "#f59e0b",
+        "devuelto" or "devuelta" or "vencida" or "rechazada" => "#dc3545",
+        _ => "#00bcd4"
+    };
 }

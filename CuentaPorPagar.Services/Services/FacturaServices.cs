@@ -34,7 +34,7 @@ public class FacturaServices(IDbContextFactory<ContextBD> contextFactory) : ISer
         // evitar referencias circulares
         foreach (var det in factura.Detalles)
         {
-            det.factura = null;
+            det.factura = null!;
         }
         ctx.Facturas.Add(factura);
         await AfectarProveedor(factura.Detalles.ToArray(), Operacion.Suma);
@@ -59,7 +59,7 @@ public class FacturaServices(IDbContextFactory<ContextBD> contextFactory) : ISer
         await contexto.FacturaDetalle.Where(d => d.FacturasId == factura.FacturasId).ExecuteDeleteAsync();
         foreach (var item in factura.Detalles)
         {
-            item.factura = null;
+            item.factura = null!;
             item.FacturasId = 0;
         }
         contexto.Facturas.Update(factura);
@@ -110,7 +110,11 @@ public class FacturaServices(IDbContextFactory<ContextBD> contextFactory) : ISer
         if (factura == null)
             return Result.Failure(new Error("Factura.NoEncontrada", "La factura no fue encontrada."));
 
-        await AfectarProveedor(factura.Detalles.ToArray(), Operacion.Resta);
+        bool tienePagos = await contexto.pagos.AnyAsync(p => p.FacturaId == id);
+        bool tieneDevoluciones = await contexto.devoluciones.AnyAsync(d => d.FacturasId == id);
+        if (tienePagos || tieneDevoluciones)
+            return Result.Failure(new Error("Factura.ConRegistros", "No se puede eliminar la factura porque tiene pagos o devoluciones asociadas."));
+
         contexto.FacturaDetalle.RemoveRange(factura.Detalles);
         contexto.Facturas.Remove(factura);
         var cant = await contexto.SaveChangesAsync();

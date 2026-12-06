@@ -1,0 +1,360 @@
+@page "/Cierres/Index"
+@attribute [Authorize(Roles = "Gerente")]
+@rendermode InteractiveServer
+@inject CierrePeriodoService cierresService
+@inject NavigationManager navigationManager
+
+<PageTitle>Cierres de Período</PageTitle>
+
+<div class="container mt-4">
+    <div class="card shadow-lg">
+        @* Encabezado principal *@
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-success text-white rounded p-2 d-flex align-items-center justify-content-center">
+                    <label class="bi bi-calendar2-range fs-4 mb-0"></label>
+                </div>
+                <div>
+                    <h5 class="card-title mb-0">Cierres de Período</h5>
+                    <span class="text-muted">
+                        Registro y control de los cierres administrativos de cuentas por pagar
+                    </span>
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-success d-flex align-items-center gap-2" @onclick="Crear">
+                <span class="bi bi-plus-circle"></span>
+                <span>Nuevo Cierre</span>
+            </button>
+        </div>
+
+        <div class="card-body">
+            @* Barra de filtros *@
+            <div class="row g-3 align-items-end mb-4">
+                <div class="col-md-2">
+                    <label class="form-label mb-1"><strong>Filtrar por:</strong></label>
+                    <InputSelect class="form-select" @bind-Value="Filtrar">
+                        <option value="NumeroCierre">Número de Cierre</option>
+                        <option value="Periodo">Período (mes/año)</option>
+                        <option value="Responsable">Usuario Responsable</option>
+                    </InputSelect>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label mb-1"><strong>Búsqueda:</strong></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white bi bi-search text-muted"></span>
+                        <input type="text"
+                               class="form-control"
+                               placeholder="Escriba para buscar..."
+                               @bind="ValorFiltro" />
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label mb-1"><strong>Desde:</strong></label>
+                    <InputDate class="form-control" @bind-Value="FechaDesde" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label mb-1"><strong>Hasta:</strong></label>
+                    <InputDate class="form-control" @bind-Value="FechaHasta" />
+                </div>
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="button" class="btn btn-success w-100 bi bi-funnel" @onclick="Filtro">
+                        Filtrar
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary bi bi-arrow-clockwise" @onclick="Restablecer"></button>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(MensajeError))
+            {
+                <div class="alert alert-danger py-2 small">@MensajeError</div>
+            }
+
+            <div class="row">
+                @* Tabla izquierda *@
+                <div class="col-lg-7 mb-3">
+                    <div class="table-responsive tabla-scroll">
+                        <table class="table table-bordered table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>No. Cierre</th>
+                                    <th>Período</th>
+                                    <th>Fecha de Cierre</th>
+                                    <th>Responsable</th>
+                                    <th class="text-center">Opciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (!ListaCierres.Any())
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">
+                                            No hay cierres de período para mostrar.
+                                        </td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @foreach (var cierre in ListaCierres)
+                                    {
+                                        var seleccionado = CierreSeleccionado?.CierrePeriodoId == cierre.CierrePeriodoId;
+                                        <tr class="@(seleccionado ? "table-success" : "")"
+                                            role="button"
+                                            @onclick="() => SeleccionarCierre(cierre)">
+                                            <td><strong>@cierre.NumeroCierre</strong></td>
+                                            <td>@cierre.Periodo</td>
+                                            <td>@cierre.FechaCierre.ToString("dd/MM/yyyy")</td>
+                                            <td>@(cierre.Usuario != null ? $"{cierre.Usuario.Nombre} {cierre.Usuario.Apellido}".Trim() : "--")</td>
+                                            <td class="text-center" @onclick:stopPropagation="true">
+                                                <div class="d-flex justify-content-center gap-2">
+                                                    <button type="button"
+                                                            class="btn btn-outline-primary btn-sm bi bi-pencil"
+                                                            title="Editar"
+                                                            @onclick="(() => Editar(cierre.CierrePeriodoId))"></button>
+                                                    <button type="button"
+                                                            class="btn btn-outline-danger btn-sm bi bi-trash"
+                                                            title="Eliminar"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#modalEliminarCierre"
+                                                            @onclick="(() => SolicitarEliminar(cierre.CierrePeriodoId, cierre.NumeroCierre))"></button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                @* Detalle / Resumen derecho *@
+                <div class="col-lg-5 mb-3">
+                    <div class="card shadow-sm h-100 bg-light">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">
+                                <i class="bi bi-info-circle text-success me-2"></i>Resumen del Cierre
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            @if (CierreSeleccionado == null)
+                            {
+                                <div class="text-center text-muted py-5">
+                                    Selecciona un cierre de la tabla para ver su detalle.
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-success">
+                                        <i class="bi bi-hash me-1"></i><strong>No. Cierre:</strong>
+                                    </span>
+                                    <span>@CierreSeleccionado.NumeroCierre</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-success">
+                                        <i class="bi bi-calendar3 me-1"></i><strong>Período:</strong>
+                                    </span>
+                                    <span>@CierreSeleccionado.Periodo</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-success">
+                                        <i class="bi bi-calendar-check me-1"></i><strong>Fecha de Cierre:</strong>
+                                    </span>
+                                    <span>@CierreSeleccionado.FechaCierre.ToString("dd/MM/yyyy")</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-success">
+                                        <i class="bi bi-person-badge me-1"></i><strong>Responsable:</strong>
+                                    </span>
+                                    <span>@(CierreSeleccionado.Usuario != null ? $"{CierreSeleccionado.Usuario.Nombre} {CierreSeleccionado.Usuario.Apellido}".Trim() : "--")</span>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                    <span class="text-success">
+                                        <i class="bi bi-receipt me-1"></i><strong>Facturas Procesadas:</strong>
+                                    </span>
+                                    <span>@CierreSeleccionado.CantidadFacturasProcesadas</span>
+                                </div>
+
+                                <div class="pt-2">
+                                    <span class="text-success d-block mb-1">
+                                        <i class="bi bi-chat-left-text me-1"></i><strong>Observaciones:</strong>
+                                    </span>
+                                    <div class="border rounded bg-white p-2 text-muted small">
+                                        @CierreSeleccionado.Observaciones
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* Barra inferior de resumen *@
+            <div class="alert alert-success d-flex align-items-center gap-2 mb-0 mt-2">
+                <label class="bi bi-layers mb-0">
+                    <strong> Total de cierres registrados: @ListaCierres.Count</strong>
+                </label>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Modal de confirmación de eliminación *@
+<div class="modal" id="modalEliminarCierre" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminaci&oacute;n</h5>
+            </div>
+
+            <div class="modal-body">
+                <p>&iquest;Est&aacute;s seguro de que deseas eliminar el cierre <strong>@NumeroCierreAEliminar</strong>?</p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-danger"
+                        data-bs-dismiss="modal"
+                        @onclick="ConfirmarEliminar">
+                    Confirmar
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    public List<CierrePeriodo> ListaCierres { get; set; } = new();
+    public CierrePeriodo? CierreSeleccionado { get; set; }
+    public string Filtrar { get; set; } = "NumeroCierre";
+    public string ValorFiltro { get; set; } = string.Empty;
+    public DateOnly? FechaDesde { get; set; }
+    public DateOnly? FechaHasta { get; set; }
+
+    private string? MensajeError { get; set; }
+    private int? CierreIdAEliminar { get; set; }
+    private string NumeroCierreAEliminar { get; set; } = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarLista();
+    }
+
+    private async Task CargarLista()
+    {
+        var result = await cierresService.GetList(c => true);
+        if (result.IsSuccess && result.Value != null)
+        {
+            ListaCierres = result.Value;
+        }
+    }
+
+    private void SeleccionarCierre(CierrePeriodo cierre)
+    {
+        CierreSeleccionado = cierre;
+    }
+
+    public async Task Filtro()
+    {
+        var result = await cierresService.GetList(c => true);
+        if (!result.IsSuccess || result.Value == null)
+        {
+            return;
+        }
+
+        var filtrados = result.Value.AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(ValorFiltro))
+        {
+            var texto = ValorFiltro.Trim().ToLower();
+            filtrados = Filtrar switch
+            {
+                "NumeroCierre" => filtrados.Where(c => c.NumeroCierre.ToLower().Contains(texto)),
+                "Periodo" => filtrados.Where(c => c.Periodo.ToLower().Contains(texto)),
+                "Responsable" => filtrados.Where(c => c.Usuario != null && $"{c.Usuario.Nombre} {c.Usuario.Apellido}".ToLower().Contains(texto)),
+                _ => filtrados
+            };
+        }
+
+        if (FechaDesde.HasValue)
+        {
+            filtrados = filtrados.Where(c => c.FechaCierre >= FechaDesde.Value);
+        }
+
+        if (FechaHasta.HasValue)
+        {
+            filtrados = filtrados.Where(c => c.FechaCierre <= FechaHasta.Value);
+        }
+
+        ListaCierres = filtrados.ToList();
+        if (CierreSeleccionado != null)
+        {
+            CierreSeleccionado = ListaCierres.FirstOrDefault(c => c.CierrePeriodoId == CierreSeleccionado.CierrePeriodoId);
+        }
+    }
+
+    public async Task Restablecer()
+    {
+        Filtrar = "NumeroCierre";
+        ValorFiltro = string.Empty;
+        FechaDesde = null;
+        FechaHasta = null;
+        MensajeError = null;
+        CierreSeleccionado = null;
+        await CargarLista();
+    }
+
+    private void Crear()
+    {
+        navigationManager.NavigateTo("/Cierres/Create");
+    }
+
+    private void Editar(int id)
+    {
+        navigationManager.NavigateTo($"/Cierres/Edit/{id}");
+    }
+
+    private void SolicitarEliminar(int id, string numeroCierre)
+    {
+        CierreIdAEliminar = id;
+        NumeroCierreAEliminar = numeroCierre;
+    }
+
+    private async Task ConfirmarEliminar()
+    {
+        if (!CierreIdAEliminar.HasValue)
+        {
+            return;
+        }
+
+        var id = CierreIdAEliminar.Value;
+        CierreIdAEliminar = null;
+        NumeroCierreAEliminar = string.Empty;
+        MensajeError = null;
+
+        var res = await cierresService.Eliminar(id);
+        if (!res.IsSuccess)
+        {
+            MensajeError = res.Error.Description ?? "No se pudo eliminar el cierre de período.";
+            return;
+        }
+
+        if (CierreSeleccionado?.CierrePeriodoId == id)
+        {
+            CierreSeleccionado = null;
+        }
+
+        await Filtro();
+    }
+}

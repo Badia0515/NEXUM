@@ -13,11 +13,12 @@ else
     <ApexChart @key="Facturas.Count"
                TItem="Facturas"
                Title="Resumen de Cuenta"
-               Height="280">
+               Height="280"
+               Options="options">
         <ApexPointSeries TItem="Facturas"
                          Items="Facturas"
                          SeriesType="SeriesType.Donut"
-                         Name="Monto (RD$)"
+                         Name="Monto ($)"
                          XValue="@(e => string.IsNullOrWhiteSpace(e.Estado) ? "Pendiente" : e.Estado)"
                          YAggregate="@(e => e.Sum(f => (decimal)f.Detalles.Sum(d => d.Cantidad * d.Precio)))"
                          OrderByDescending="e => e.Y" />
@@ -27,4 +28,28 @@ else
 @code {
     [Parameter]
     public List<Facturas> Facturas { get; set; } = new();
+
+    private ApexChartOptions<Facturas> options = new();
+
+    protected override void OnParametersSet()
+    {
+        options.Colors = Facturas
+            .GroupBy(e => string.IsNullOrWhiteSpace(e.Estado) ? "Pendiente" : e.Estado)
+            .Select(g => new
+            {
+                Estado = g.Key,
+                Total = g.Sum(f => (decimal)f.Detalles.Sum(d => d.Cantidad * d.Precio))
+            })
+            .OrderByDescending(x => x.Total)
+            .Select(x => ObtenerColorEstado(x.Estado))
+            .ToList();
+    }
+
+    private static string ObtenerColorEstado(string estado) => estado.Trim().ToLowerInvariant() switch
+    {
+        "pagada" or "pagado" => "#008999",
+        "pendiente" or "por aprobar" => "#f59e0b",
+        "devuelto" or "devuelta" or "vencida" or "rechazada" => "#dc3545",
+        _ => "#00bcd4"
+    };
 }

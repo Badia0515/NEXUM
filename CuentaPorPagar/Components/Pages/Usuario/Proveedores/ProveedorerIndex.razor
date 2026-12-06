@@ -60,12 +60,12 @@
                 </div>
 
                 <div class="col-md-1">
-                    <button type="button" class="btn btn-outline-secondary w-100 bi bi-arrow-clockwise" @onclick="Restablecer"></button>
+                    <button type="button" class="btn btn-outline-secondary bi bi-arrow-clockwise" title="Restablecer" @onclick="Restablecer"></button>
                 </div>
             </div>
 
             @* Tabla de proveedores *@
-            <div class="table-responsive">
+            <div class="table-responsive tabla-scroll">
                 <table class="table table-hover align-middle">
                     <thead class="table-success">
                         <tr>
@@ -113,6 +113,14 @@
                                             <button type="button"
                                                     class="btn btn-outline-primary btn-sm bi bi-pencil"
                                                     @onclick="() => Editar(Proveedor.ProveedorId)"></button>
+                                            <AuthorizeView Roles="Gerente">
+                                                <button type="button"
+                                                        class="btn btn-outline-danger btn-sm bi bi-trash"
+                                                        title="Eliminar"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#modalEliminarProveedor"
+                                                        @onclick="() => SolicitarEliminar(Proveedor.ProveedorId, Proveedor.Nombre)"></button>
+                                            </AuthorizeView>
                                         </div>
                                     </td>
                                 </tr>
@@ -121,6 +129,11 @@
                     </tbody>
                 </table>
             </div>
+
+            @if (!string.IsNullOrWhiteSpace(MensajeError))
+            {
+                <div class="alert alert-danger mt-3 mb-0 py-2 small">@MensajeError</div>
+            }
 
             @* Barra inferior de resumen *@
             <div class="alert alert-success d-flex align-items-center gap-2 mb-0 mt-3">
@@ -132,14 +145,55 @@
     </div>
 </div>
 
+@* Modal de confirmación de eliminación *@
+<div class="modal" id="modalEliminarProveedor" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminaci&oacute;n</h5>
+            </div>
+
+            <div class="modal-body">
+                <p>&iquest;Est&aacute;s seguro de que deseas eliminar al proveedor <strong>@NombreProveedorAEliminar</strong>?</p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-danger"
+                        data-bs-dismiss="modal"
+                        @onclick="ConfirmarEliminar">
+                    Confirmar
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @code {
     public List<Proveedores> proveedores { get; set; } = new List<Proveedores>();
     public string ValorFiltro { get; set; } = string.Empty;
     public string Filtrar { get; set; } = "Nombre";
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthStateTask { get; set; }
+
+    private bool EsGerente { get; set; }
+    private string? MensajeError { get; set; }
+    private int? ProveedorIdAEliminar { get; set; }
+    private string NombreProveedorAEliminar { get; set; } = string.Empty;
+
     public string FiltroEstado { get; set; } = "Todos";
 
     protected override async Task OnInitializedAsync()
     {
+        if (AuthStateTask != null)
+        {
+            var authState = await AuthStateTask;
+            EsGerente = authState.User.IsInRole("Gerente");
+        }
+
         var result = await proveedoresService.GetList(P => true);
         if (result.IsSuccess && result.Value != null)
         {
@@ -216,5 +270,56 @@
     private void Editar(int id)
     {
         navigationManager.NavigateTo($"/Proveedor/Editar/{id}");
+    }
+
+    private void SolicitarEliminar(int id, string nombre)
+    {
+        if (!EsGerente)
+        {
+            return;
+        }
+
+        ProveedorIdAEliminar = id;
+        NombreProveedorAEliminar = nombre;
+    }
+
+    private async Task ConfirmarEliminar()
+    {
+        if (!EsGerente || !ProveedorIdAEliminar.HasValue)
+        {
+            return;
+        }
+
+        var id = ProveedorIdAEliminar.Value;
+        ProveedorIdAEliminar = null;
+        NombreProveedorAEliminar = string.Empty;
+        await Eliminar(id);
+    }
+
+    public async Task Eliminar(int id)
+    {
+        if (!EsGerente)
+        {
+            return;
+        }
+
+        MensajeError = null;
+        try
+        {
+            var res = await proveedoresService.Eliminar(id);
+            if (!res.IsSuccess)
+            {
+                return;
+            }
+            var lista = await proveedoresService.GetList(P => true);
+            if (lista.IsSuccess && lista.Value != null)
+            {
+                proveedores = lista.Value;
+            }
+        }
+        catch
+        {
+            MensajeError = "No se puede eliminar el proveedor porque tiene facturas o registros asociados.";
+        }
     }
 }
