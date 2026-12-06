@@ -114,6 +114,10 @@
                                     </td>
                                     <td class="text-center">
                                         <div class="d-flex justify-content-center gap-2">
+                                            <button type="button"
+                                                    class="btn btn-outline-primary btn-sm bi bi-pencil"
+                                                    title="Editar"
+                                                    @onclick="() => Editar(usuario.UsuarioId)"></button>
                                             @if (esGerente)
                                             {
                                                 <button type="button"
@@ -236,5 +240,10 @@
     private void Crear()
     {
         navigationManager.NavigateTo("/gerente/usuarios/crear");
+    }
+
+    private void Editar(int id)
+    {
+        navigationManager.NavigateTo($"/gerente/usuarios/editar/{id}");
     }
 }

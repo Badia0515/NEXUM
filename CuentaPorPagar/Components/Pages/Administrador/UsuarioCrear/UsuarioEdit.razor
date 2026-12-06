@@ -1,0 +1,170 @@
+@page "/gerente/usuarios/editar/{UsuarioId:int}"
+@attribute [Authorize(Roles = "Gerente,Administrador")]
+@rendermode InteractiveServer
+@inject UsuarioServices usuarioServices
+@inject NavigationManager navigationManager
+
+<PageTitle>Editar Usuario</PageTitle>
+
+<EditForm Model="usuario" OnValidSubmit="Guardar" FormName="EditarUsuario">
+    <DataAnnotationsValidator />
+
+    <div class="container mt-4">
+        <div class="card shadow-lg">
+            @* Encabezado principal *@
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-success text-white rounded p-2 d-flex align-items-center justify-content-center">
+                        <label class="bi bi-person-gear fs-4 mb-0"></label>
+                    </div>
+                    <div>
+                        <h5 class="card-title mb-0">Editar Usuario</h5>
+                        <span class="text-muted">
+                            Modifica los datos del usuario seleccionado
+                        </span>
+                    </div>
+                </div>
+
+                <span class="badge bg-light text-dark border px-3 py-2">
+                    ID: @usuario.UsuarioId.ToString("D3")
+                </span>
+            </div>
+
+            <div class="card-body">
+                <div class="card shadow-sm mb-3">
+                    <div class="card-header bg-success text-white d-flex align-items-center gap-2">
+                        <label class="bi bi-person-vcard mb-0"></label>
+                        <h6 class="mb-0">Datos del Usuario</h6>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    <strong>Nombre <span class="text-danger">*</span></strong>
+                                </label>
+                                <InputText class="form-control" placeholder="Ingrese el nombre" @bind-Value="usuario.Nombre" />
+                                <ValidationMessage For="@(() => usuario.Nombre)" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">
+                                    <strong>Apellido <span class="text-danger">*</span></strong>
+                                </label>
+                                <InputText class="form-control" placeholder="Ingrese el apellido" @bind-Value="usuario.Apellido" />
+                                <ValidationMessage For="@(() => usuario.Apellido)" />
+                            </div>
+
+                            <div class="col-md-5">
+                                <label class="form-label">
+                                    <strong>Correo electronico <span class="text-danger">*</span></strong>
+                                </label>
+                                <InputText class="form-control" placeholder="Ingrese el correo electronico" @bind-Value="usuario.Email" />
+                                <ValidationMessage For="@(() => usuario.Email)" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label">
+                                    <strong>Nueva Contrasena (opcional)</strong>
+                                </label>
+                                <div class="input-group">
+                                    <input type="@(MostrarPassword ? "text" : "password")"
+                                           class="form-control"
+                                           placeholder="Dejar vacio para mantener la actual"
+                                           @bind="NuevaContrasena" />
+                                    <button type="button"
+                                            class="btn btn-outline-secondary"
+                                            @onclick="() => MostrarPassword = !MostrarPassword">
+                                        <span class="bi @(MostrarPassword ? "bi-eye-slash" : "bi-eye")"></span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">
+                                    <strong>Rol <span class="text-danger">*</span></strong>
+                                </label>
+                                <InputSelect class="form-select" @bind-Value="usuario.Rol">
+                                    <option value="">Seleccione un rol</option>
+                                    <option value="Empleado">Empleado</option>
+                                    <option value="Gerente">Gerente</option>
+                                </InputSelect>
+                                <ValidationMessage For="@(() => usuario.Rol)" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Error))
+                {
+                    <div class="alert alert-danger mt-2 mb-0" role="alert">
+                        @Error
+                    </div>
+                }
+            </div>
+
+            @* Footer con botones a la derecha *@
+            <div class="card-footer d-flex justify-content-end gap-2">
+                <button type="button" class="btn btn-secondary bi bi-arrow-left" @onclick="Volver">
+                    Volver
+                </button>
+                <button type="submit" class="btn btn-success bi bi-floppy">
+                    Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter]
+    public int UsuarioId { get; set; }
+
+    public Usuarios usuario { get; set; } = new();
+    public string NuevaContrasena { get; set; } = string.Empty;
+    public string Error { get; set; } = string.Empty;
+    public bool MostrarPassword { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (UsuarioId > 0)
+        {
+            var result = await usuarioServices.Buscar(UsuarioId);
+            if (result.IsSuccess && result.Value != null)
+            {
+                usuario = result.Value;
+            }
+        }
+    }
+
+    private async Task Guardar()
+    {
+        Error = string.Empty;
+
+        if (!string.IsNullOrWhiteSpace(NuevaContrasena))
+        {
+            if (NuevaContrasena.Trim().Length < 4)
+            {
+                Error = "La nueva contrasena debe tener al menos 4 caracteres.";
+                return;
+            }
+
+            usuario.Password = NuevaContrasena;
+        }
+
+        var result = await usuarioServices.Guardar(usuario);
+        if (result.IsSuccess)
+        {
+            navigationManager.NavigateTo("/gerente/usuarios");
+        }
+        else
+        {
+            Error = "No se pudo actualizar el usuario. Verifique que el correo no esté duplicado.";
+        }
+    }
+
+    private void Volver()
+    {
+        navigationManager.NavigateTo("/gerente/usuarios");
+    }
+}

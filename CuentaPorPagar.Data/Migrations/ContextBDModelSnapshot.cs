@@ -16,7 +16,7 @@ partial class ContextBDModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205030650_CierrePeriodo2.0";
+    public override string LastMigrationId => "20261205220248_Incidencia2";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -188,6 +188,64 @@ partial class ContextBDModelSnapshot : ModelSnapshot
                 b.HasIndex("ProveedorId");
 
                 b.ToTable("Facturas");
+            });
+
+        modelBuilder.Entity("CuentasPorPagar.Data.Models.Incidencia", b =>
+            {
+                var incidenciaId = b.Property<int>("IncidenciaId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(incidenciaId);
+
+                b.Property<string>("Descripcion")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<int>("EmpleadoAsignadoId")
+                    .HasColumnType("int");
+
+                b.Property<string>("EstadoRevision")
+                    .IsRequired()
+                    .HasMaxLength(30)
+                    .HasColumnType("nvarchar(30)");
+
+                b.Property<int?>("FacturasId")
+                    .HasColumnType("int");
+
+                b.Property<DateOnly>("FechaRegistro")
+                    .HasColumnType("date");
+
+                b.Property<DateOnly?>("FechaRespuesta")
+                    .HasColumnType("date");
+
+                b.Property<string>("Observaciones")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("RespuestaEmpleado")
+                    .HasMaxLength(500)
+                    .HasColumnType("nvarchar(500)");
+
+                b.Property<string>("TipoIncidencia")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("nvarchar(60)");
+
+                b.Property<int>("UsuarioId")
+                    .HasColumnType("int");
+
+                b.HasKey("IncidenciaId");
+
+                b.HasIndex("EmpleadoAsignadoId");
+
+                b.HasIndex("FacturasId");
+
+                b.HasIndex("UsuarioId");
+
+                b.ToTable("Incidencias");
             });
 
         modelBuilder.Entity("CuentasPorPagar.Data.Models.Pagos", b =>
@@ -415,6 +473,32 @@ partial class ContextBDModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Proveedor");
+            });
+
+        modelBuilder.Entity("CuentasPorPagar.Data.Models.Incidencia", b =>
+            {
+                b.HasOne("CuentasPorPagar.Data.Models.Usuarios", "EmpleadoAsignado")
+                    .WithMany()
+                    .HasForeignKey("EmpleadoAsignadoId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("CuentasPorPagar.Data.Models.Facturas", "Factura")
+                    .WithMany()
+                    .HasForeignKey("FacturasId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("CuentasPorPagar.Data.Models.Usuarios", "Usuario")
+                    .WithMany()
+                    .HasForeignKey("UsuarioId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.Navigation("EmpleadoAsignado");
+
+                b.Navigation("Factura");
+
+                b.Navigation("Usuario");
             });
 
         modelBuilder.Entity("CuentasPorPagar.Data.Models.Pagos", b =>

@@ -58,6 +58,7 @@ builder.Services.AddScoped<ProveedoresService>();
 builder.Services.AddScoped<TransaccionServices>();
 builder.Services.AddScoped<UsuarioServices>();
 builder.Services.AddScoped<CierrePeriodoService>();
+builder.Services.AddScoped<IncidenciaService>();
 builder.Services.AddApexCharts();
 builder.Services.AddSignalR();
 

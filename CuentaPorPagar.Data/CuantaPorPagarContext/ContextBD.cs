@@ -19,6 +19,7 @@ namespace CuentasPorPagar.Data
         public virtual DbSet<Aprovaciones> Aprovaciones { get; set; }
         public virtual DbSet<Usuarios> Usuario { get; set; }
         public virtual DbSet<CierrePeriodo> CierresPeriodo { get; set; }
+        public virtual DbSet<Incidencia> Incidencias { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -33,6 +34,24 @@ namespace CuentasPorPagar.Data
                 .HasOne(c => c.Usuario)
                 .WithMany()
                 .HasForeignKey(c => c.UsuarioId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Incidencia>()
+                .HasOne(i => i.Usuario)
+                .WithMany()
+                .HasForeignKey(i => i.UsuarioId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Incidencia>()
+                .HasOne(i => i.EmpleadoAsignado)
+                .WithMany()
+                .HasForeignKey(i => i.EmpleadoAsignadoId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Incidencia>()
+                .HasOne(i => i.Factura)
+                .WithMany()
+                .HasForeignKey(i => i.FacturasId)
                 .OnDelete(DeleteBehavior.NoAction);
         }
 

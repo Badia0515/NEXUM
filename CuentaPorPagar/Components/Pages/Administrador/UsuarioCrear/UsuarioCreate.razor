@@ -107,9 +107,6 @@
 
             @* Footer con botones a la derecha *@
             <div class="card-footer d-flex justify-content-end gap-2">
-                <button type="button" class="btn btn-outline-secondary bi bi-arrow-counterclockwise" @onclick="Restablecer">
-                    Restablecer
-                </button>
                 <button type="button" class="btn btn-secondary bi bi-arrow-left" @onclick="Volver">
                     Volver
                 </button>
@@ -155,13 +152,6 @@
         await contexto.SaveChangesAsync();
 
         navigationManager.NavigateTo("/gerente/usuarios");
-    }
-
-    private void Restablecer()
-    {
-        Modelo = new CrearUsuarioModel();
-        Error = string.Empty;
-        MostrarPassword = false;
     }
 
     private void Volver()

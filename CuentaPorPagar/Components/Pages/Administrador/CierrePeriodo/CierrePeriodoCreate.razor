@@ -119,14 +119,12 @@
                 </div>
 
                 @* Botones inferiores *@
-                <div class="card-footer d-flex justify-content-between mt-3">
-                    <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2" @onclick="Volver">
-                        <i class="bi bi-arrow-left"></i>
-                        <span>Volver</span>
+                <div class="card-footer d-flex justify-content-end gap-2 mt-3">
+                    <button type="button" class="btn btn-secondary bi bi-arrow-left" @onclick="Volver">
+                        Volver
                     </button>
-                    <button type="submit" class="btn btn-success d-flex align-items-center gap-2">
-                        <i class="bi bi-save"></i>
-                        <span>Guardar</span>
+                    <button type="submit" class="btn btn-success bi bi-floppy">
+                        Guardar
                     </button>
                 </div>
             </EditForm>

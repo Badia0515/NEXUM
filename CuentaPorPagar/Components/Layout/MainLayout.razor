@@ -8,17 +8,27 @@
     <main>
         <div class="top-row px-4 d-flex justify-content-end align-items-center gap-3">
             <AuthorizeView>
-                <Authorized>
+                <Authorized Context="auth">
+                    <div class="d-flex align-items-center gap-2 px-2 py-1 border border-white border-opacity-50 rounded bg-dark bg-opacity-25 shadow-sm">
+                        <span class="badge rounded-circle bg-success text-white p-2 d-inline-flex align-items-center justify-content-center flex-shrink-0 fw-bold">
+                            @(string.IsNullOrWhiteSpace(auth.User.Identity?.Name) ? "U" : auth.User.Identity.Name.Trim()[0].ToString().ToUpper())
+                        </span>
+
+                        <div class="d-flex flex-column lh-sm pe-1">
+                            <span class="fw-semibold text-white small text-nowrap">@auth.User.Identity?.Name</span>
+                            <small class="text-white-50 text-nowrap">Rol: @(auth.User.IsInRole("Gerente") ? "Gerente" : "Empleado")</small>
+                        </div>
+                    </div>
+
                     <button type="button"
                             id="btn-toggle-notificaciones"
-                            class="btn btn-sm rounded-pill bg-dark bg-opacity-50 text-white border-0 px-3 py-1 d-inline-flex align-items-center gap-2">
-                        <span class="bi bi-bell-fill"></span>
-                        <span>Notificaciones</span>
+                            class="btn btn-sm rounded-pill bg-dark bg-opacity-50 text-white border-0 px-3 py-1 d-inline-flex align-items-center gap-2"
+                            title="Notificaciones">
+                        <span class="bi bi-bell-fill fs-5"></span>
                         <span id="notificaciones-badge" class="badge rounded-pill bg-danger d-none">0</span>
                     </button>
                 </Authorized>
             </AuthorizeView>
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
         </div>
 
         <article class="content px-4">

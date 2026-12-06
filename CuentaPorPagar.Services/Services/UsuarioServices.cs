@@ -33,7 +33,9 @@ public class UsuarioServices(IDbContextFactory<ContextBD> contextFactory) : ISer
         else
         {
             var modificando = await Modificar(usuario);
-            return Result.Success(modificando);
+            return modificando
+                ? Result.Success(true)
+                : Result.Failure(new Error("Usuario.ErrorModificar", "No se pudo actualizar el usuario."));
         }
     }
 
@@ -41,9 +43,27 @@ public class UsuarioServices(IDbContextFactory<ContextBD> contextFactory) : ISer
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
 
-        usuario.Password = _hasher.HashPassword(usuario, usuario.Password);
+        var existente = await contexto.Usuario.FirstOrDefaultAsync(u => u.UsuarioId == usuario.UsuarioId);
+        if (existente == null)
+            return false;
 
-        contexto.Usuario.Update(usuario);
+        var correo = usuario.Email.Trim().ToLower();
+        bool existeCorreo = await contexto.Usuario
+            .AnyAsync(u => u.Email.ToLower() == correo && u.UsuarioId != usuario.UsuarioId);
+
+        if (existeCorreo)
+            return false;
+
+        existente.Nombre = usuario.Nombre.Trim();
+        existente.Apellido = usuario.Apellido.Trim();
+        existente.Email = usuario.Email.Trim();
+        existente.Rol = usuario.Rol;
+
+        if (!string.IsNullOrWhiteSpace(usuario.Password) && usuario.Password != existente.Password)
+        {
+            existente.Password = _hasher.HashPassword(existente, usuario.Password);
+        }
+
         return await contexto.SaveChangesAsync() > 0;
     }
 

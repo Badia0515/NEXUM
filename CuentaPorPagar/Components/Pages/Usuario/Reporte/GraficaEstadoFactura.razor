@@ -2,7 +2,8 @@
 @if (ListaFacturas.Count > 0)
 {
     <div class="w-100">
-        <ApexChart TItem="Facturas"
+        <ApexChart @key="ListaFacturas.Count"
+                   TItem="Facturas"
                    Title="Facturas por Estado"
                    Options="opcionesPie">
 
@@ -10,7 +11,7 @@
                              Items="ListaFacturas"
                              Name="Cantidad"
                              SeriesType="SeriesType.Pie"
-                             XValue="@(f => f.Estado)"
+                             XValue="@(f => string.IsNullOrWhiteSpace(f.Estado) ? "Pendiente" : f.Estado)"
                              YAggregate="@(f => f.Count())"
                              OrderByDescending="e => e.Y" />
         </ApexChart>
@@ -29,7 +30,6 @@ else
 
     protected override void OnInitialized()
     {
-        opcionesPie.Colors = new List<string> { "#198754", "#ffc107", "#dc3545" };
         opcionesPie.PlotOptions = new PlotOptions
         {
             Pie = new PlotOptionsPie
@@ -51,4 +51,21 @@ else
             }
         };
     }
+
+    protected override void OnParametersSet()
+    {
+        opcionesPie.Colors = ListaFacturas
+            .GroupBy(f => string.IsNullOrWhiteSpace(f.Estado) ? "Pendiente" : f.Estado)
+            .OrderByDescending(g => g.Count())
+            .Select(g => ObtenerColorEstado(g.Key))
+            .ToList();
+    }
+
+    private static string ObtenerColorEstado(string estado) => estado.Trim().ToLowerInvariant() switch
+    {
+        "pagada" or "pagado" => "#008999",
+        "pendiente" or "por aprobar" => "#f59e0b",
+        "devuelto" or "devuelta" or "vencida" or "rechazada" => "#dc3545",
+        _ => "#00bcd4"
+    };
 }

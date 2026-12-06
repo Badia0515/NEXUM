@@ -141,7 +141,9 @@
         const hora = notificacion.enviadoEn
             ? new Date(notificacion.enviadoEn).toLocaleTimeString()
             : "";
-        detalle.textContent = `Pago: ${notificacion.estadoPago} | Factura: ${notificacion.estadoFactura}${hora ? " | " + hora : ""}`;
+        detalle.textContent = notificacion.estadoFactura === "Incidencia"
+            ? `Incidencia: ${notificacion.estadoPago}${hora ? " | " + hora : ""}`
+            : `Pago: ${notificacion.estadoPago} | Factura: ${notificacion.estadoFactura}${hora ? " | " + hora : ""}`;
 
         const botonCerrar = document.createElement("button");
         botonCerrar.type = "button";

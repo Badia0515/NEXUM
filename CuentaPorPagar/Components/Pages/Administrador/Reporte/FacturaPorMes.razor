@@ -14,7 +14,8 @@
                              SeriesType="SeriesType.Bar"
                              Name="Monto"
                              XValue="@(e => e.FechaProgramada.ToString("MMM"))"
-                             YAggregate="@(e => e.Sum(p => (decimal)p.Monto))" />
+                             YAggregate="@(e => e.Sum(p => (decimal)p.Monto))"
+                             Color="#008999" />
         </ApexChart>
     </div>
 </div>
