@@ -159,6 +159,22 @@
     }
 
     document.addEventListener("click", (e) => {
+        const botonToggle = e.target.closest("#btn-toggle-notificaciones");
+        if (botonToggle) {
+            e.preventDefault();
+            e.stopPropagation();
+            const contenedor = obtenerContenedor();
+            if (!contenedor) {
+                return;
+            }
+            if (contenedor.children.length === 0 && leerGuardadas().length > 0) {
+                cargarGuardadas();
+            }
+            panelOculto = !panelOculto;
+            contenedor.classList.toggle("d-none", panelOculto);
+            return;
+        }
+
         const boton = e.target.closest("#notificaciones-contenedor .btn-close");
         if (boton) {
             e.preventDefault();
@@ -182,11 +198,17 @@
 
         const urlDestino = alertaClick.getAttribute("data-url-destino");
         if (urlDestino) {
-            if (window.Blazor && typeof window.Blazor.navigateTo === "function") {
-                window.Blazor.navigateTo(urlDestino);
-            } else {
-                window.location.href = urlDestino;
+            const contenedor = obtenerContenedor();
+            panelOculto = true;
+            if (contenedor) {
+                contenedor.classList.add("d-none");
             }
+            const enlace = document.createElement("a");
+            enlace.href = urlDestino;
+            enlace.style.display = "none";
+            document.body.appendChild(enlace);
+            enlace.click();
+            enlace.remove();
         }
     });
 
@@ -201,16 +223,10 @@
     }
 
     function configurarBotonToggle() {
-        const boton = document.getElementById("btn-toggle-notificaciones");
         const contenedor = obtenerContenedor();
-        if (!boton || !contenedor || boton.dataset.bound === "true") {
-            return;
-        }
-        boton.dataset.bound = "true";
-        boton.addEventListener("click", () => {
-            panelOculto = !panelOculto;
+        if (contenedor) {
             contenedor.classList.toggle("d-none", panelOculto);
-        });
+        }
     }
 
     connection.on("RecibirNotificacion", async (notificacion) => {
@@ -279,6 +295,14 @@
             listenerActual = null;
         }
     };
+
+    if (window.Blazor && typeof window.Blazor.addEventListener === "function") {
+        window.Blazor.addEventListener("enhancedload", () => {
+            if (obtenerContenedor()) {
+                startConnection();
+            }
+        });
+    }
 
     if (obtenerContenedor()) {
         startConnection();
