@@ -4,7 +4,7 @@
 @inject CierrePeriodoService cierresService
 @inject NavigationManager navigationManager
 
-<PageTitle>Cierres de Período</PageTitle>
+<PageTitle>Cierres de Per&iacute;odo</PageTitle>
 
 <div class="container mt-4">
     <div class="card shadow-lg">
@@ -15,7 +15,7 @@
                     <label class="bi bi-calendar2-range fs-4 mb-0"></label>
                 </div>
                 <div>
-                    <h5 class="card-title mb-0">Cierres de Período</h5>
+                    <h5 class="card-title mb-0">Cierres de Per&iacute;odo</h5>
                     <span class="text-muted">
                         Registro y control de los cierres administrativos de cuentas por pagar
                     </span>
@@ -34,14 +34,14 @@
                 <div class="col-md-2">
                     <label class="form-label mb-1"><strong>Filtrar por:</strong></label>
                     <InputSelect class="form-select" @bind-Value="Filtrar">
-                        <option value="NumeroCierre">Número de Cierre</option>
-                        <option value="Periodo">Período (mes/año)</option>
+                        <option value="NumeroCierre">N&uacute;mero de Cierre</option>
+                        <option value="Periodo">Per&iacute;odo (mes/a&ntilde;o)</option>
                         <option value="Responsable">Usuario Responsable</option>
                     </InputSelect>
                 </div>
 
                 <div class="col-md-3">
-                    <label class="form-label mb-1"><strong>Búsqueda:</strong></label>
+                    <label class="form-label mb-1"><strong>B&uacute;squeda:</strong></label>
                     <div class="input-group">
                         <span class="input-group-text bg-white bi bi-search text-muted"></span>
                         <input type="text"
@@ -82,7 +82,7 @@
                             <thead>
                                 <tr>
                                     <th>No. Cierre</th>
-                                    <th>Período</th>
+                                    <th>Per&iacute;odo</th>
                                     <th>Fecha de Cierre</th>
                                     <th>Responsable</th>
                                     <th class="text-center">Opciones</th>
@@ -93,7 +93,7 @@
                                 {
                                     <tr>
                                         <td colspan="5" class="text-center text-muted py-4">
-                                            No hay cierres de período para mostrar.
+                                            No hay cierres de per&iacute;odo para mostrar.
                                         </td>
                                     </tr>
                                 }
@@ -157,7 +157,7 @@
 
                                 <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
                                     <span class="text-success">
-                                        <i class="bi bi-calendar3 me-1"></i><strong>Período:</strong>
+                                        <i class="bi bi-calendar3 me-1"></i><strong>Per&iacute;odo:</strong>
                                     </span>
                                     <span>@CierreSeleccionado.Periodo</span>
                                 </div>

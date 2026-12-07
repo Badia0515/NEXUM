@@ -5,7 +5,7 @@
 @using Microsoft.AspNetCore.Components.Authorization
 @inject NavigationManager Navigation
 
-<PageTitle>Iniciar sesión</PageTitle>
+<PageTitle>Iniciar sesi&oacute;n</PageTitle>
 
 <div class="FondoLogin d-flex align-items-center justify-content-center justify-content-lg-end min-vh-100 p-3 p-lg-5">
     <div class="login-wrapper me-lg-5">
@@ -17,7 +17,7 @@
                     </div>
                 </div>
 
-                <h3 class="fw-bold mb-1 text-center">Iniciar Sesión</h3>
+                <h3 class="fw-bold mb-1 text-center">Iniciar Sesi&oacute;n</h3>
                 <p class="text-muted small text-center mb-4">
                     Accede al sistema de Cuentas por Pagar.
                 </p>
@@ -33,7 +33,7 @@
                     <input type="hidden" name="returnUrl" value="@ReturnUrl" />
 
                     <div class="mb-3">
-                        <label class="form-label fw-semibold small">Correo electrónico</label>
+                        <label class="form-label fw-semibold small">Correo electr&oacute;nico</label>
                         <div class="input-group login-input-group">
                             <span class="input-group-text border-end-0">
                                 <i class="bi bi-envelope"></i>
@@ -47,7 +47,7 @@
                     </div>
 
                     <div class="mb-4">
-                        <label class="form-label fw-semibold small">Contraseña</label>
+                        <label class="form-label fw-semibold small">Contrase&ntilde;a</label>
                         <div class="input-group login-input-group">
                             <span class="input-group-text border-end-0">
                                 <i class="bi bi-lock"></i>
@@ -60,7 +60,7 @@
                             <button type="button"
                                     class="btn border-start-0 text-muted"
                                     @onclick="AlternarContrasena"
-                                    title="Mostrar u ocultar contraseña">
+                                    title="Mostrar u ocultar contrase&ntilde;a">
                                 <i class="bi @(MostrarContrasena ? "bi-eye-slash" : "bi-eye")"></i>
                             </button>
                         </div>
